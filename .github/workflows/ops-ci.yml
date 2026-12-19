@@ -50,7 +50,7 @@ jobs:
         run: |
           out=apps/op/.next/standalone
           cp -R apps/op/.next/static "$out/apps/op/.next/"
-          pnpm --filter @ob/worker deploy --prod --offline "$RUNNER_TEMP/worker"
+          pnpm --filter @ob/worker deploy --prod --prefer-offline "$RUNNER_TEMP/worker"
           rm -f "$RUNNER_TEMP/worker/.env.example"
           mv "$RUNNER_TEMP/worker" "$out/worker"
           test -z "$(find "$out" \( -name '.env*' -o -name '*.key' -o -name '*.pem' \) -print -quit)"

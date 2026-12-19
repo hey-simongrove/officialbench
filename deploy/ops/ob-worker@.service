@@ -1,0 +1,24 @@
+[Unit]
+Description=OfficialBench %i
+Wants=network-online.target
+After=network-online.target nginx.service
+ConditionPathExists=/etc/officialbench/%i.enabled
+
+[Service]
+User=ob-%i
+WorkingDirectory=/srv/officialbench/live/worker
+EnvironmentFile=/etc/officialbench/%i.env
+StateDirectory=ob-%i
+ExecStart=/usr/bin/flock -n -F /var/lib/ob-%i/process.lock /usr/local/bin/node --import tsx src/%i.ts
+Restart=always
+RestartSec=5
+TimeoutStopSec=240
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+MemoryMax=600M
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
