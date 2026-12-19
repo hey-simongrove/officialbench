@@ -1,6 +1,7 @@
 import { GUANGZHOU, isProbeRegion } from "@ob/contracts/probe-region";
 import type { Scenario } from "@ob/contracts/public";
-import { closePool, execSql } from "@ob/core/db";
+import { everyMinute } from "./loop";
+import { closePool, execSql, queryRows } from "@ob/core/db";
 import { utcDateStr } from "@ob/core/external-baseline/normalize";
 import { runRetentionPurge } from "@ob/core/external-baseline/retention";
 import {
@@ -97,6 +98,16 @@ async function tick(
     const scheduled = await scheduleDueSlots({ now, scenarios, region });
     console.log(`[control] ${region} scheduled=${scheduled.createdTasks}`);
     if (publishNow) {
+      const [ready] = await queryRows(
+        `SELECT 1 FROM probe_tasks t JOIN probe_runs r ON r.task_id=t.id
+         WHERE t.region=? AND r.state='finished'
+         AND NOT EXISTS (SELECT 1 FROM snapshot_head h JOIN snapshots s ON h.snapshot_id=s.id
+           WHERE h.region=t.region AND s.published_at >= DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-%d %H:00:00'))
+         AND r.finished_at > COALESCE((SELECT s.cutoff_at FROM snapshot_head h
+           JOIN snapshots s ON h.snapshot_id=s.id WHERE h.region=?), '1970-01-01')
+         LIMIT 1`, [region, region]
+      );
+      if (!ready) continue;
       const pub = await buildAndPublishSnapshot(now, region);
       console.log(`[control] ${region} published snapshot=${pub.snapshotId} asOf=${pub.asOf}`);
     }
@@ -116,13 +127,12 @@ async function main() {
     return;
   }
 
-  let lastPublishedHour = -1;
   let lastPurgedUtcDay = "";
   let purgeBacklog = false;
 
   const loop = async () => {
     const now = new Date();
-    const shouldPublish = now.getUTCHours() !== lastPublishedHour;
+    const shouldPublish = process.env.CONTROL_AUTO_PUBLISH !== "0";
     const todayUtc = utcDateStr(now);
     const shouldPurge = purgeBacklog || todayUtc !== lastPurgedUtcDay;
     try {
@@ -131,7 +141,6 @@ async function main() {
         shouldPurge,
         scenarios
       );
-      if (shouldPublish) lastPublishedHour = now.getUTCHours();
       if (shouldPurge && purgeSucceeded) {
         purgeBacklog = purgeHasMore;
         if (!purgeHasMore) {
@@ -143,15 +152,8 @@ async function main() {
     }
   };
 
-  await loop();
-  const interval = setInterval(loop, 60_000);
-  const shutdown = async () => {
-    clearInterval(interval);
-    await closePool();
-    process.exit(0);
-  };
-  process.on("SIGINT", shutdown);
-  process.on("SIGTERM", shutdown);
+  await everyMinute(loop);
+  await closePool();
 }
 
 main().catch(async (err) => {

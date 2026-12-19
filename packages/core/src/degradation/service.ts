@@ -594,18 +594,28 @@ export async function syncBenchGeckoDegradation(
  */
 export async function runScheduledDegradationSync(
   now: Date = new Date(),
-  force = false
+  force = false,
+  previousMinute = Math.floor(now.getTime() / 60000) - 1
 ): Promise<{ statuspagesChecked: number; benchGecko: DegradationSyncSummary | null }> {
   const cfg = getDegradationConfig();
   let statuspagesChecked = 0;
   let benchGecko: DegradationSyncSummary | null = null;
 
-  if (force || matchesUtcCron(cfg.statuspagePollCron, now)) {
+  const due = (cron: string) => {
+    if (force) return true;
+    const minute = Math.floor(now.getTime() / 60000);
+    for (let i = Math.max(previousMinute + 1, minute - 360); i <= minute; i++) {
+      if (matchesUtcCron(cron, new Date(i * 60000))) return true;
+    }
+    return false;
+  };
+
+  if (due(cfg.statuspagePollCron)) {
     const res = await syncOfficialStatuspages(now);
     statuspagesChecked = res.size;
   }
 
-  if (force || matchesUtcCron(cfg.benchGeckoPollCron, now)) {
+  if (due(cfg.benchGeckoPollCron)) {
     benchGecko = await syncBenchGeckoDegradation(now);
   }
 

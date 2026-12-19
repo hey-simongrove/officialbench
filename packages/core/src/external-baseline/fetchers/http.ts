@@ -45,36 +45,30 @@ async function doSingleGet(
   const initialHost = url.hostname.toLowerCase();
   let current = url;
   for (let hop = 0; hop <= maxRedirects; hop++) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), getTimeoutMs());
-    try {
-      const headers: Record<string, string> = {
-        accept: "application/json, text/plain;q=0.9",
-        "user-agent": "OfficialBench-Sync/2.0",
-      };
-      if (etag) headers["if-none-match"] = etag;
-      if (bearerToken && current.hostname.toLowerCase() === initialHost) {
-        headers["authorization"] = `Bearer ${bearerToken}`;
-      }
-
-      const res = await fetch(current.toString(), {
-        method: "GET",
-        headers,
-        redirect: "manual",
-        signal: controller.signal,
-      });
-
-      if (res.status >= 300 && res.status < 400) {
-        const loc = res.headers.get("location");
-        await res.body?.cancel().catch(() => {});
-        if (!loc) throw new Error(`Redirect without location (${res.status})`);
-        current = assertAllowedUrl(new URL(loc, current).toString());
-        continue;
-      }
-      return res;
-    } finally {
-      clearTimeout(timer);
+    const headers: Record<string, string> = {
+      accept: "application/json, text/plain;q=0.9",
+      "user-agent": "OfficialBench-Sync/2.0",
+    };
+    if (etag) headers["if-none-match"] = etag;
+    if (bearerToken && current.hostname.toLowerCase() === initialHost) {
+      headers["authorization"] = `Bearer ${bearerToken}`;
     }
+
+    const res = await fetch(current.toString(), {
+      method: "GET",
+      headers,
+      redirect: "manual",
+      signal: AbortSignal.timeout(getTimeoutMs()),
+    });
+
+    if (res.status >= 300 && res.status < 400 && res.status !== 304) {
+      const loc = res.headers.get("location");
+      await res.body?.cancel().catch(() => {});
+      if (!loc) throw new Error(`Redirect without location (${res.status})`);
+      current = assertAllowedUrl(new URL(loc, current).toString());
+      continue;
+    }
+    return res;
   }
   throw new Error("Too many redirects");
 }

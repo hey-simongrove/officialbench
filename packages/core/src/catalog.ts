@@ -269,25 +269,14 @@ export function resolveEffectiveRelaySecret(params: {
   return null;
 }
 
-async function decryptStationApiKeys(
-  stationId: string,
-  rawRefs: unknown
-): Promise<StationApiKeys> {
-  const refs = parseJsonCol<StationApiKeys>(rawRefs, {});
-  const out: StationApiKeys = {};
+const MASKED_KEY = "••••••••";
+
+function maskStationKeys(refs: StationApiKeys): StationApiKeys {
+  const keys: StationApiKeys = {};
   for (const slot of STATION_CONFIG_SLOTS) {
-    const ref = refs[slot];
-    if (!ref) continue;
-    try {
-      out[slot] = await getSecretStore().getSecret(ref, {
-        stationId,
-        modelId: stationSecretModelId(slot),
-      });
-    } catch {
-      // ignore undecryptable ref
-    }
+    if (refs[slot]) keys[slot] = MASKED_KEY;
   }
-  return out;
+  return keys;
 }
 
 function parseStationApiBaseUrlsInput(raw: unknown): StationApiBaseUrls {
@@ -347,22 +336,12 @@ function parseStationApiKeysInput(raw: unknown): StationApiKeys {
       });
     }
     const trimmed = v.trim();
+    if (trimmed.includes(MASKED_KEY) && trimmed !== MASKED_KEY) {
+      throw new ApiError(422, "VALIDATION_ERROR", "请完整替换 API Key 掩码");
+    }
     if (trimmed) out[k as StationConfigSlot] = trimmed;
   }
   return out;
-}
-
-async function decryptStationModelApiKey(
-  secretRef: string | null,
-  stationId: string,
-  modelId: string
-): Promise<string | null> {
-  if (!secretRef) return null;
-  try {
-    return await getSecretStore().getSecret(secretRef, { stationId, modelId });
-  } catch {
-    return null;
-  }
 }
 
 async function loadStationModelsForStation(
@@ -394,11 +373,7 @@ async function loadStationModelsForStation(
   return Promise.all(
     rows.map(async (r) => {
       const parsedProtocols = parseJsonCol<ProtocolKey[]>(r.protocols, []);
-      const apiKey = await decryptStationModelApiKey(
-        r.relay_secret_ref,
-        stationId,
-        r.model_id
-      );
+      const apiKey = r.relay_secret_ref ? MASKED_KEY : null;
       const effective = resolveEffectiveRelaySecret({
         stationId,
         modelId: r.model_id,
@@ -730,7 +705,7 @@ export async function getStation(id: string): Promise<StationAdmin> {
   }
   const st = stRows[0];
   const [apiKeys, mappings] = await Promise.all([
-    decryptStationApiKeys(id, st.api_keys),
+    maskStationKeys(parseJsonCol<StationApiKeys>(st.api_keys, {})),
     loadStationModelsForStation(id, st.api_keys),
   ]);
   return toStationAdmin(st, mappings, apiKeys);
@@ -772,6 +747,9 @@ export async function createStation(
     ? validateEndpointRoutes(input.apiRoutes ?? DEFAULT_PROTOCOL_ROUTES)
     : {};
   const desiredApiKeys = parseStationApiKeysInput(input.apiKeys);
+  if (Object.values(desiredApiKeys).includes(MASKED_KEY)) {
+    throw new ApiError(422, "VALIDATION_ERROR", "新站点不能使用 API Key 掩码");
+  }
 
   const id = crypto.randomUUID();
   await withTransaction(async (conn) => {
@@ -833,7 +811,7 @@ export async function createStation(
     priceCurrency,
     apiBaseUrls,
     apiRoutes,
-    apiKeys: desiredApiKeys,
+    apiKeys: maskStationKeys(desiredApiKeys),
     enabled: false,
     pinOrder: null,
     revision: 1,
@@ -937,12 +915,11 @@ export async function updateStation(
 
     if (hasApiKeysField) {
       const desired = parseStationApiKeysInput(input.apiKeys);
-      const curPlain = await decryptStationApiKeys(id, cur.api_keys);
       nextApiKeyRefs = {};
       for (const slot of STATION_CONFIG_SLOTS) {
         const nextVal = desired[slot];
         if (!nextVal) continue;
-        if (nextVal === curPlain[slot] && curApiKeyRefs[slot]) {
+        if (nextVal === MASKED_KEY) {
           nextApiKeyRefs[slot] = curApiKeyRefs[slot];
         } else {
           nextApiKeyRefs[slot] = await getSecretStore().putSecret(
@@ -1294,6 +1271,9 @@ export async function upsertStationModel(
       });
     }
     const trimmed = typeof input.apiKey === "string" ? input.apiKey.trim() : "";
+    if (trimmed.includes(MASKED_KEY) && trimmed !== MASKED_KEY) {
+      throw new ApiError(422, "VALIDATION_ERROR", "请完整替换 API Key 掩码");
+    }
     desiredApiKey = trimmed.length > 0 ? trimmed : null;
   }
 
@@ -1334,13 +1314,8 @@ export async function upsertStationModel(
     const finalProtocols =
       protocols.length > 0 ? protocols : inferDefaultProtocols(md.id, md.vendor);
 
-    const curPlainKey = cur
-      ? await decryptStationModelApiKey(cur.relay_secret_ref, stationId, modelId)
-      : null;
-
     let nextSecretRef: string | null = cur?.relay_secret_ref ?? null;
     let nextEnabled = cur ? Boolean(cur.enabled) : false;
-    let resolvedApiKey: string | null = curPlainKey;
 
     const stationFallback = resolveEffectiveRelaySecret({
       stationId,
@@ -1354,14 +1329,12 @@ export async function upsertStationModel(
       if (desiredApiKey === null) {
         nextSecretRef = null;
         if (!stationFallback) nextEnabled = false;
-        resolvedApiKey = null;
-      } else if (desiredApiKey !== curPlainKey || !cur?.relay_secret_ref) {
+      } else if (desiredApiKey !== MASKED_KEY) {
         nextSecretRef = await getSecretStore().putSecret(
           desiredApiKey,
           { stationId, modelId },
           conn
         );
-        resolvedApiKey = desiredApiKey;
       }
     }
 
@@ -1430,7 +1403,7 @@ export async function upsertStationModel(
       probeEnabled: Boolean(md.probe_enabled),
       protocols: finalProtocols,
       configured: Boolean(nextSecretRef || stationFallback),
-      apiKey: resolvedApiKey,
+      apiKey: nextSecretRef ? MASKED_KEY : null,
       inputPrice: formatDecimalPrice(nextInputPrice),
       outputPrice: formatDecimalPrice(nextOutputPrice),
       cacheInputPrice: formatDecimalPrice(nextCacheInputPrice),

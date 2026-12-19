@@ -4,7 +4,7 @@ import type { RowDataPacket } from "mysql2/promise";
 import { execSql, queryRows, toMysqlUtc } from "./db";
 
 export const OP_SESSION_COOKIE = "ob_op_session";
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days absolute TTL
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 
 function sha256Bin(input: string): Buffer {
   return crypto.createHash("sha256").update(input, "utf8").digest();
@@ -91,6 +91,7 @@ export async function upsertOpAdmin(params: {
        WHERE id = ?`,
       [passwordHash, disabledFlag, nowMysql, existing[0].id]
     );
+    await execSql("DELETE FROM op_sessions");
     return { id: existing[0].id, username: cleanUser, created: false };
   }
 
@@ -121,7 +122,7 @@ export async function validateOpSessionToken(token: string | undefined): Promise
   if (!token) return false;
   const tokenHash = sha256Bin(token);
   const rows = await queryRows<RowDataPacket>(
-    `SELECT expires_at FROM op_sessions WHERE token_hash = ? AND expires_at > ?`,
+    `SELECT expires_at FROM op_sessions WHERE token_hash = ? AND expires_at > ? AND EXISTS (SELECT 1 FROM op_admins WHERE disabled = 0)`,
     [tokenHash, toMysqlUtc(new Date())]
   );
   return rows.length > 0;

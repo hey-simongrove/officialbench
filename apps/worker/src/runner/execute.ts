@@ -37,6 +37,7 @@ export function createHttpControlClient(
     async lease() {
       const res = await fetch(`${cleanBase}/api/runner/lease`, {
         method: "POST",
+        signal: AbortSignal.timeout(15000),
         headers,
         body: "{}",
       });
@@ -47,6 +48,7 @@ export function createHttpControlClient(
     async start(taskId, leaseEpoch, step, legs) {
       const res = await fetch(`${cleanBase}/api/runner/tasks/${taskId}/start`, {
         method: "POST",
+        signal: AbortSignal.timeout(15000),
         headers,
         body: JSON.stringify({ leaseEpoch, step, legs }),
       });
@@ -57,6 +59,7 @@ export function createHttpControlClient(
     async renew(taskId, leaseEpoch) {
       const res = await fetch(`${cleanBase}/api/runner/tasks/${taskId}/renew`, {
         method: "POST",
+        signal: AbortSignal.timeout(15000),
         headers,
         body: JSON.stringify({ leaseEpoch }),
       });
@@ -67,6 +70,7 @@ export function createHttpControlClient(
     async report(taskId, body) {
       const res = await fetch(`${cleanBase}/api/runner/tasks/${taskId}/result`, {
         method: "POST",
+        signal: AbortSignal.timeout(15000),
         headers,
         body: JSON.stringify(body),
       });
@@ -75,6 +79,7 @@ export function createHttpControlClient(
     async skip(taskId, leaseEpoch, step, leg, reason) {
       const res = await fetch(`${cleanBase}/api/runner/tasks/${taskId}/skip`, {
         method: "POST",
+        signal: AbortSignal.timeout(15000),
         headers,
         body: JSON.stringify({ leaseEpoch, step, leg, reason }),
       });
@@ -97,7 +102,7 @@ export async function executeLeasedTask(
   lease: LeaseResponse
 ): Promise<void> {
   const renewInterval = setInterval(() => {
-    client.renew(lease.taskId, lease.leaseEpoch).catch(() => {});
+    client.renew(lease.taskId, lease.leaseEpoch).catch(() => console.error("[runner] renew failed", lease.taskId));
   }, 30_000);
 
   const stepPassed = new Map<number, boolean>();

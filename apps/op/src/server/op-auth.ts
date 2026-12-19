@@ -32,6 +32,9 @@ export async function isOpAuthenticatedRequest(req: NextRequest): Promise<boolea
 }
 
 export function verifySameOrigin(req: NextRequest): boolean {
+  if (process.env.OP_ORIGIN) {
+    return req.headers.get("origin") === process.env.OP_ORIGIN;
+  }
   return verifyOriginHeader(
     req.headers.get("origin"),
     req.headers.get("x-forwarded-host") || req.headers.get("host")

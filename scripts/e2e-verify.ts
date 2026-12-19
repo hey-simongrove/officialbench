@@ -274,8 +274,8 @@ async function main() {
     });
     assert.equal(st.apiBaseUrls.default, `http://127.0.0.1:${port}`);
     assert.equal(st.apiBaseUrls.google, `http://127.0.0.1:${googlePort}`);
-    assert.equal(st.apiKeys?.default, "sk-station-default-0000");
-    assert.equal(st.apiKeys?.anthropic, "sk-station-anthropic-9999");
+    assert.equal(st.apiKeys?.default, "••••••••");
+    assert.equal(st.apiKeys?.anthropic, "••••••••");
     await setStationEnabled(st.id, {
       enabled: true,
       expectedRevision: st.revision,
@@ -346,7 +346,7 @@ async function main() {
     delete process.env.SECRET_MASTER_KEY_PREVIOUS_VERSION;
 
     const loadedSt = await getStation(st.id);
-    assert.equal(loadedSt.apiKeys?.default, "sk-station-default-0000");
+    assert.equal(loadedSt.apiKeys?.default, "••••••••");
     assert.equal(
       loadedSt.mappings?.find((m) => m.modelId === "gemini-4-neon")?.configured,
       true
@@ -565,7 +565,7 @@ async function main() {
     const stAfterUpdate = await getStation(st.id);
     const solMapping = stAfterUpdate.mappings?.find((m) => m.modelId === "gpt-6-2-sol");
     assert.equal(solMapping?.apiModel, "gpt-6.3-sol");
-    assert.equal(solMapping?.apiKey, "sk-sol-key-2222");
+    assert.equal(solMapping?.apiKey, "••••••••");
 
     // Verify model reordering
     const reorderedModels = await reorderModels([

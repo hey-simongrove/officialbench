@@ -1,0 +1,54 @@
+name: OP Worker production
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        required: true
+        options: [deploy, rollback]
+permissions:
+  contents: read
+concurrency:
+  group: ops-production
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'deploy'
+    uses: ./.github/workflows/ops-ci.yml
+  release:
+    needs: build
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      (inputs.operation == 'rollback' || needs.build.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: op-production
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.operation == 'deploy'
+        with:
+          name: ops-${{ needs.build.outputs.release }}
+      - name: Release through restricted SSH command
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOST: ${{ secrets.VPS_HOST }}
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN: ${{ secrets.VPS_KNOWN_HOSTS }}
+          OP: ${{ inputs.operation }}
+          VERSION: ${{ needs.build.outputs.release }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          umask 077
+          trap 'rm -f key known_hosts' EXIT
+          printf '%s\n' "$KEY" >key
+          printf '%s\n' "$KNOWN" >known_hosts
+          unset KEY KNOWN
+          remote=(ssh -i key -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 -o ServerAliveInterval=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts -o HostKeyAlias=ob-ops ob-deploy@"$HOST")
+          if [[ "$OP" == deploy ]]; then
+            test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+            echo "$DIGEST  ops.tar.gz" | sha256sum -c -
+            "${remote[@]}" deploy "$VERSION" "$DIGEST" <ops.tar.gz
+          else
+            "${remote[@]}" rollback
+          fi

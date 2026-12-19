@@ -4,8 +4,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  Check,
-  Copy,
   ExternalLink,
   Pencil,
 } from "lucide-react";
@@ -84,7 +82,6 @@ export function OpStationDetailClient({
   const [busy, setBusy] = useState(false);
   const [togglingStation, setTogglingStation] = useState(false);
   const [togglingModelId, setTogglingModelId] = useState<string | null>(null);
-  const [copiedKeyId, setCopiedKeyId] = useState<string | null>(null);
 
   // Dialog error state
   const [modalErr, setModalErr] = useState<string | null>(null);
@@ -340,18 +337,6 @@ export function OpStationDetailClient({
     }
   };
 
-  const handleCopyKey = async (keyId: string, apiKey: string) => {
-    try {
-      await navigator.clipboard.writeText(apiKey);
-      setCopiedKeyId(keyId);
-      setTimeout(() => {
-        setCopiedKeyId((cur) => (cur === keyId ? null : cur));
-      }, 1500);
-    } catch {
-      // ignore clipboard errors
-    }
-  };
-
   const publicStationUrl = publicWebUrl(`/providers/${station.slug}`);
   const configuredCount = modelConfigs.filter((m) => m.configured).length;
   const enabledCount = modelConfigs.filter((m) => m.enabled).length;
@@ -549,22 +534,6 @@ export function OpStationDetailClient({
                     <code className="font-mono text-[11px] text-foreground break-all">
                       {station.apiKeys.default}
                     </code>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 w-6 p-0 shrink-0 text-muted-foreground hover:text-foreground"
-                      title="复制主 API Key"
-                      onClick={() =>
-                        handleCopyKey("station:default", station.apiKeys!.default!)
-                      }
-                    >
-                      {copiedKeyId === "station:default" ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                    </Button>
                   </div>
                 ) : (
                   <span className="text-[11px] text-muted-foreground">未配置</span>
@@ -573,7 +542,6 @@ export function OpStationDetailClient({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {STATION_VENDOR_KEYS.map((vendor) => {
                   const keyVal = station.apiKeys?.[vendor];
-                  const copyId = `station:${vendor}`;
                   return (
                     <div
                       key={vendor}
@@ -587,20 +555,6 @@ export function OpStationDetailClient({
                           <code className="font-mono text-[11px] text-foreground break-all">
                             {keyVal}
                           </code>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="h-6 w-6 p-0 shrink-0 text-muted-foreground hover:text-foreground"
-                            title={`复制 ${STATION_VENDOR_LABELS[vendor]} API Key`}
-                            onClick={() => handleCopyKey(copyId, keyVal)}
-                          >
-                            {copiedKeyId === copyId ? (
-                              <Check className="h-3.5 w-3.5 text-emerald-600" />
-                            ) : (
-                              <Copy className="h-3.5 w-3.5" />
-                            )}
-                          </Button>
                         </div>
                       ) : (
                         <div className="mt-1 text-[11px] text-muted-foreground">
@@ -715,22 +669,6 @@ export function OpStationDetailClient({
                                 >
                                   {effectiveKey}
                                 </code>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-6 w-6 p-0 shrink-0 text-muted-foreground hover:text-foreground"
-                                  title="复制 API Key"
-                                  onClick={() =>
-                                    handleCopyKey(mp.modelId, effectiveKey)
-                                  }
-                                >
-                                  {copiedKeyId === mp.modelId ? (
-                                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                                  ) : (
-                                    <Copy className="h-3.5 w-3.5" />
-                                  )}
-                                </Button>
                               </div>
                             </div>
                           );
@@ -909,7 +847,7 @@ export function OpStationDetailClient({
                   API Key（主从配置，可选）
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-0.5">
-                  优先级：模型单独 Key &gt; 厂商 Key &gt; 主 Key；数据库加密存储，留空表示清除。
+                  优先级：模型单独 Key &gt; 厂商 Key &gt; 主 Key；保留掩码表示不修改，留空表示清除。
                 </p>
               </div>
               <OpField
@@ -1057,7 +995,7 @@ export function OpStationDetailClient({
             <OpField
               id="model-api-key"
               label="API Key"
-              hint="数据库加密存储，OP 后台明文展示；留空表示清除并沿用站点厂商 Key / 主 Key"
+              hint="保留掩码表示不修改，替换时请完整覆盖；留空表示清除并沿用站点厂商 Key / 主 Key"
               error={modalFields.apiKey}
             >
               <Input

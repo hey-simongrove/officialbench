@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
-import vm from "node:vm";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import type { ProtocolKey, Scenario } from "@ob/contracts/public";
 import { cacheReadResult } from "@ob/contracts/runner";
 import type { AdapterRequest, AdapterResponse, ToolCallResult } from "./adapters";
@@ -40,31 +41,17 @@ function runIsolatedCodeTest(
 ): boolean {
   const match = codeOutput.match(/```(?:js|javascript)?\s*([\s\S]*?)```/i);
   const source = match ? match[1] : codeOutput;
-  try {
-    const sandbox = Object.create(null) as Record<string, unknown>;
-    const context = vm.createContext(sandbox, {
-      codeGeneration: { strings: false, wasm: false },
-    });
-    const script = new vm.Script(
-      `"use strict";\n${source}\n;typeof ${fnName} === "function" ? ${fnName} : null;`,
-      { filename: "candidate.js" }
-    );
-    const fn = script.runInContext(context, { timeout: 500 });
-    if (typeof fn !== "function") return false;
-    for (const tc of cases) {
-      const before = JSON.stringify(tc.args);
-      const actual = fn(...tc.args);
-      if (
-        JSON.stringify(tc.args) !== before ||
-        JSON.stringify(actual) !== JSON.stringify(tc.expected)
-      ) {
-        return false;
-      }
-    }
-    return true;
-  } catch {
-    return false;
-  }
+  const result = spawnSync(process.execPath, [
+    "--max-old-space-size=64",
+    fileURLToPath(new URL("./evaluate.mjs", import.meta.url)),
+  ], {
+    env: {},
+    input: JSON.stringify({ source, fnName, cases }),
+    stdio: ["pipe", "ignore", "ignore"],
+    timeout: 2000,
+    killSignal: "SIGKILL",
+  });
+  return result.status === 0;
 }
 
 export function buildScenarioCase(params: {

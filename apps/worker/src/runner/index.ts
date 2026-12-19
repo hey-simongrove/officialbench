@@ -6,6 +6,9 @@ import {
 async function main() {
   const once = process.argv.includes("--once");
   const controlUrl = process.env.CONTROL_BASE_URL || "http://127.0.0.1:3010";
+  if (process.env.NODE_ENV === "production" && !process.env.RUNNER_AUTH_TOKEN) {
+    throw new Error("RUNNER_AUTH_TOKEN is required");
+  }
   const token = process.env.RUNNER_AUTH_TOKEN || "local-dev-runner-token";
   const runnerId = process.env.RUNNER_ID || `runner-${process.pid}`;
   const pollMs = Number(process.env.RUNNER_POLL_MS || "5000");
@@ -33,7 +36,7 @@ async function main() {
       );
       await executeLeasedTask(client, lease);
     } catch (err) {
-      console.error(`[runner:${runnerId}] error:`, err);
+      console.error(`[runner:${runnerId}] error:`, err instanceof Error ? err.message : "unknown");
       if (once) process.exit(1);
       await new Promise((r) => setTimeout(r, pollMs));
     }

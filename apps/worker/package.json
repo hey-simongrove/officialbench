@@ -17,6 +17,7 @@
   "dependencies": {
     "@ob/contracts": "workspace:*",
     "@ob/core": "workspace:*",
+    "quickjs-emscripten": "0.32.0",
     "tsx": "^4.23.15"
   },
   "devDependencies": {
