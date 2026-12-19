@@ -1,0 +1,1630 @@
+{
+  "providers": {
+    "openai": [
+      {
+        "date": "2026-09-09",
+        "checks": 1445,
+        "operational": 1445,
+        "avgLatency": 162
+      },
+      {
+        "date": "2026-09-10",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 163
+      },
+      {
+        "date": "2026-09-11",
+        "checks": 1370,
+        "operational": 1370,
+        "avgLatency": 185
+      },
+      {
+        "date": "2026-09-12",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 156
+      },
+      {
+        "date": "2026-09-13",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 153
+      },
+      {
+        "date": "2026-09-14",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 162
+      },
+      {
+        "date": "2026-09-15",
+        "checks": 1435,
+        "operational": 1427,
+        "avgLatency": 161
+      },
+      {
+        "date": "2026-09-16",
+        "checks": 1435,
+        "operational": 1404,
+        "avgLatency": 163
+      },
+      {
+        "date": "2026-09-17",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 160
+      },
+      {
+        "date": "2026-09-18",
+        "checks": 1431,
+        "operational": 1431,
+        "avgLatency": 162
+      },
+      {
+        "date": "2026-09-19",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 160
+      },
+      {
+        "date": "2026-09-20",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 164
+      },
+      {
+        "date": "2026-09-21",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 186
+      },
+      {
+        "date": "2026-09-22",
+        "checks": 1437,
+        "operational": 1437,
+        "avgLatency": 182
+      },
+      {
+        "date": "2026-09-23",
+        "checks": 1437,
+        "operational": 1437,
+        "avgLatency": 179
+      },
+      {
+        "date": "2026-09-24",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 179
+      },
+      {
+        "date": "2026-09-25",
+        "checks": 1435,
+        "operational": 1435,
+        "avgLatency": 182
+      },
+      {
+        "date": "2026-09-26",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 172
+      },
+      {
+        "date": "2026-09-27",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 183
+      },
+      {
+        "date": "2026-09-28",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 182
+      },
+      {
+        "date": "2026-09-29",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 185
+      },
+      {
+        "date": "2026-09-30",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 185
+      },
+      {
+        "date": "2026-10-01",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 177
+      },
+      {
+        "date": "2026-10-02",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 176
+      },
+      {
+        "date": "2026-10-03",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 174
+      },
+      {
+        "date": "2026-10-04",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 180
+      },
+      {
+        "date": "2026-10-05",
+        "checks": 1436,
+        "operational": 1436,
+        "avgLatency": 181
+      },
+      {
+        "date": "2026-10-06",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 183
+      },
+      {
+        "date": "2026-10-07",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 179
+      },
+      {
+        "date": "2026-10-08",
+        "checks": 1436,
+        "operational": 1436,
+        "avgLatency": 183
+      },
+      {
+        "date": "2026-10-09",
+        "checks": 1435,
+        "operational": 1434,
+        "avgLatency": 183
+      },
+      {
+        "date": "2026-10-10",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 184
+      },
+      {
+        "date": "2026-10-11",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 187
+      },
+      {
+        "date": "2026-10-12",
+        "checks": 1430,
+        "operational": 1430,
+        "avgLatency": 177
+      },
+      {
+        "date": "2026-10-13",
+        "checks": 1417,
+        "operational": 1417,
+        "avgLatency": 182
+      },
+      {
+        "date": "2026-10-14",
+        "checks": 1442,
+        "operational": 1442,
+        "avgLatency": 179
+      },
+      {
+        "date": "2026-10-15",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 172
+      },
+      {
+        "date": "2026-10-16",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 164
+      },
+      {
+        "date": "2026-10-17",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 126
+      },
+      {
+        "date": "2026-10-18",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 118
+      },
+      {
+        "date": "2026-10-19",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 157
+      },
+      {
+        "date": "2026-10-20",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 168
+      },
+      {
+        "date": "2026-10-21",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 167
+      },
+      {
+        "date": "2026-10-22",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 164
+      },
+      {
+        "date": "2026-10-23",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 166
+      },
+      {
+        "date": "2026-10-24",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 161
+      },
+      {
+        "date": "2026-10-25",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 161
+      },
+      {
+        "date": "2026-10-26",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 168
+      },
+      {
+        "date": "2026-10-27",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 168
+      },
+      {
+        "date": "2026-10-28",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 167
+      },
+      {
+        "date": "2026-10-29",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 169
+      },
+      {
+        "date": "2026-10-30",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 109
+      },
+      {
+        "date": "2026-10-31",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 77
+      },
+      {
+        "date": "2026-11-01",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 75
+      },
+      {
+        "date": "2026-11-02",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 151
+      },
+      {
+        "date": "2026-11-03",
+        "checks": 1429,
+        "operational": 1429,
+        "avgLatency": 272
+      },
+      {
+        "date": "2026-11-04",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 269
+      },
+      {
+        "date": "2026-11-05",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 110
+      },
+      {
+        "date": "2026-11-06",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 106
+      },
+      {
+        "date": "2026-11-07",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 124
+      },
+      {
+        "date": "2026-11-08",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 91
+      },
+      {
+        "date": "2026-11-09",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 117
+      },
+      {
+        "date": "2026-11-10",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 199
+      },
+      {
+        "date": "2026-11-11",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 197
+      },
+      {
+        "date": "2026-11-12",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 190
+      },
+      {
+        "date": "2026-11-13",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 154
+      },
+      {
+        "date": "2026-11-14",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 185
+      },
+      {
+        "date": "2026-11-15",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 267
+      },
+      {
+        "date": "2026-11-16",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 167
+      },
+      {
+        "date": "2026-11-17",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 162
+      },
+      {
+        "date": "2026-11-18",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 205
+      },
+      {
+        "date": "2026-11-19",
+        "checks": 1440,
+        "operational": 1420,
+        "avgLatency": 277
+      },
+      {
+        "date": "2026-11-20",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 157
+      },
+      {
+        "date": "2026-11-21",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 101
+      },
+      {
+        "date": "2026-11-22",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 102
+      },
+      {
+        "date": "2026-11-23",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 242
+      },
+      {
+        "date": "2026-11-24",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 186
+      },
+      {
+        "date": "2026-11-25",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 185
+      },
+      {
+        "date": "2026-11-26",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 242
+      },
+      {
+        "date": "2026-11-27",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 134
+      },
+      {
+        "date": "2026-11-28",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 121
+      },
+      {
+        "date": "2026-11-29",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 168
+      },
+      {
+        "date": "2026-11-30",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 166
+      },
+      {
+        "date": "2026-12-01",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 177
+      },
+      {
+        "date": "2026-12-02",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 217
+      },
+      {
+        "date": "2026-12-03",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 120
+      },
+      {
+        "date": "2026-12-04",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 68
+      },
+      {
+        "date": "2026-12-05",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 81
+      },
+      {
+        "date": "2026-12-06",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 145
+      },
+      {
+        "date": "2026-12-07",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 249
+      }
+    ],
+    "anthropic": [
+      {
+        "date": "2026-09-09",
+        "checks": 1445,
+        "operational": 1445,
+        "avgLatency": 137
+      },
+      {
+        "date": "2026-09-10",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 143
+      },
+      {
+        "date": "2026-09-11",
+        "checks": 1370,
+        "operational": 1370,
+        "avgLatency": 144
+      },
+      {
+        "date": "2026-09-12",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 141
+      },
+      {
+        "date": "2026-09-13",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 143
+      },
+      {
+        "date": "2026-09-14",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 146
+      },
+      {
+        "date": "2026-09-15",
+        "checks": 1435,
+        "operational": 1435,
+        "avgLatency": 147
+      },
+      {
+        "date": "2026-09-16",
+        "checks": 1435,
+        "operational": 1435,
+        "avgLatency": 143
+      },
+      {
+        "date": "2026-09-17",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 145
+      },
+      {
+        "date": "2026-09-18",
+        "checks": 1431,
+        "operational": 1431,
+        "avgLatency": 143
+      },
+      {
+        "date": "2026-09-19",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 137
+      },
+      {
+        "date": "2026-09-20",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 138
+      },
+      {
+        "date": "2026-09-21",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 147
+      },
+      {
+        "date": "2026-09-22",
+        "checks": 1437,
+        "operational": 1437,
+        "avgLatency": 141
+      },
+      {
+        "date": "2026-09-23",
+        "checks": 1437,
+        "operational": 1437,
+        "avgLatency": 141
+      },
+      {
+        "date": "2026-09-24",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 140
+      },
+      {
+        "date": "2026-09-25",
+        "checks": 1435,
+        "operational": 1435,
+        "avgLatency": 139
+      },
+      {
+        "date": "2026-09-26",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 132
+      },
+      {
+        "date": "2026-09-27",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 134
+      },
+      {
+        "date": "2026-09-28",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 139
+      },
+      {
+        "date": "2026-09-29",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 145
+      },
+      {
+        "date": "2026-09-30",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 140
+      },
+      {
+        "date": "2026-10-01",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 135
+      },
+      {
+        "date": "2026-10-02",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 137
+      },
+      {
+        "date": "2026-10-03",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 135
+      },
+      {
+        "date": "2026-10-04",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 132
+      },
+      {
+        "date": "2026-10-05",
+        "checks": 1436,
+        "operational": 1436,
+        "avgLatency": 136
+      },
+      {
+        "date": "2026-10-06",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 139
+      },
+      {
+        "date": "2026-10-07",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 146
+      },
+      {
+        "date": "2026-10-08",
+        "checks": 1436,
+        "operational": 1436,
+        "avgLatency": 147
+      },
+      {
+        "date": "2026-10-09",
+        "checks": 1435,
+        "operational": 1435,
+        "avgLatency": 143
+      },
+      {
+        "date": "2026-10-10",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 139
+      },
+      {
+        "date": "2026-10-11",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 140
+      },
+      {
+        "date": "2026-10-12",
+        "checks": 1430,
+        "operational": 1430,
+        "avgLatency": 131
+      },
+      {
+        "date": "2026-10-13",
+        "checks": 1417,
+        "operational": 1417,
+        "avgLatency": 129
+      },
+      {
+        "date": "2026-10-14",
+        "checks": 1442,
+        "operational": 1442,
+        "avgLatency": 131
+      },
+      {
+        "date": "2026-10-15",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 126
+      },
+      {
+        "date": "2026-10-16",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 121
+      },
+      {
+        "date": "2026-10-17",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 82
+      },
+      {
+        "date": "2026-10-18",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 60
+      },
+      {
+        "date": "2026-10-19",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 108
+      },
+      {
+        "date": "2026-10-20",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 118
+      },
+      {
+        "date": "2026-10-21",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 120
+      },
+      {
+        "date": "2026-10-22",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 117
+      },
+      {
+        "date": "2026-10-23",
+        "checks": 1440,
+        "operational": 1424,
+        "avgLatency": 116
+      },
+      {
+        "date": "2026-10-24",
+        "checks": 1441,
+        "operational": 1427,
+        "avgLatency": 112
+      },
+      {
+        "date": "2026-10-25",
+        "checks": 1440,
+        "operational": 1406,
+        "avgLatency": 111
+      },
+      {
+        "date": "2026-10-26",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 112
+      },
+      {
+        "date": "2026-10-27",
+        "checks": 1440,
+        "operational": 1375,
+        "avgLatency": 113
+      },
+      {
+        "date": "2026-10-28",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 114
+      },
+      {
+        "date": "2026-10-29",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 117
+      },
+      {
+        "date": "2026-10-30",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 62
+      },
+      {
+        "date": "2026-10-31",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 30
+      },
+      {
+        "date": "2026-11-01",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 31
+      },
+      {
+        "date": "2026-11-02",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 124
+      },
+      {
+        "date": "2026-11-03",
+        "checks": 1429,
+        "operational": 1429,
+        "avgLatency": 253
+      },
+      {
+        "date": "2026-11-04",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 231
+      },
+      {
+        "date": "2026-11-05",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 120
+      },
+      {
+        "date": "2026-11-06",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 121
+      },
+      {
+        "date": "2026-11-07",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 117
+      },
+      {
+        "date": "2026-11-08",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 76
+      },
+      {
+        "date": "2026-11-09",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 118
+      },
+      {
+        "date": "2026-11-10",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 204
+      },
+      {
+        "date": "2026-11-11",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 215
+      },
+      {
+        "date": "2026-11-12",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 118
+      },
+      {
+        "date": "2026-11-13",
+        "checks": 1439,
+        "operational": 1297,
+        "avgLatency": 76
+      },
+      {
+        "date": "2026-11-14",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 120
+      },
+      {
+        "date": "2026-11-15",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 232
+      },
+      {
+        "date": "2026-11-16",
+        "checks": 1440,
+        "operational": 1363,
+        "avgLatency": 135
+      },
+      {
+        "date": "2026-11-17",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 147
+      },
+      {
+        "date": "2026-11-18",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 188
+      },
+      {
+        "date": "2026-11-19",
+        "checks": 1440,
+        "operational": 1418,
+        "avgLatency": 221
+      },
+      {
+        "date": "2026-11-20",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 118
+      },
+      {
+        "date": "2026-11-21",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 62
+      },
+      {
+        "date": "2026-11-22",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 76
+      },
+      {
+        "date": "2026-11-23",
+        "checks": 1439,
+        "operational": 1430,
+        "avgLatency": 248
+      },
+      {
+        "date": "2026-11-24",
+        "checks": 1440,
+        "operational": 1433,
+        "avgLatency": 152
+      },
+      {
+        "date": "2026-11-25",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 159
+      },
+      {
+        "date": "2026-11-26",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 249
+      },
+      {
+        "date": "2026-11-27",
+        "checks": 1441,
+        "operational": 1437,
+        "avgLatency": 130
+      },
+      {
+        "date": "2026-11-28",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 124
+      },
+      {
+        "date": "2026-11-29",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 174
+      },
+      {
+        "date": "2026-11-30",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 131
+      },
+      {
+        "date": "2026-12-01",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 153
+      },
+      {
+        "date": "2026-12-02",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 242
+      },
+      {
+        "date": "2026-12-03",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 135
+      },
+      {
+        "date": "2026-12-04",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 85
+      },
+      {
+        "date": "2026-12-05",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 42
+      },
+      {
+        "date": "2026-12-06",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 115
+      },
+      {
+        "date": "2026-12-07",
+        "checks": 1440,
+        "operational": 1387,
+        "avgLatency": 252
+      }
+    ],
+    "gemini": [
+      {
+        "date": "2026-09-09",
+        "checks": 1445,
+        "operational": 1445,
+        "avgLatency": 46
+      },
+      {
+        "date": "2026-09-10",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 50
+      },
+      {
+        "date": "2026-09-11",
+        "checks": 1370,
+        "operational": 1370,
+        "avgLatency": 45
+      },
+      {
+        "date": "2026-09-12",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 43
+      },
+      {
+        "date": "2026-09-13",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 44
+      },
+      {
+        "date": "2026-09-14",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 48
+      },
+      {
+        "date": "2026-09-15",
+        "checks": 1435,
+        "operational": 1435,
+        "avgLatency": 54
+      },
+      {
+        "date": "2026-09-16",
+        "checks": 1435,
+        "operational": 1435,
+        "avgLatency": 49
+      },
+      {
+        "date": "2026-09-17",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 51
+      },
+      {
+        "date": "2026-09-18",
+        "checks": 1431,
+        "operational": 1431,
+        "avgLatency": 50
+      },
+      {
+        "date": "2026-09-19",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 46
+      },
+      {
+        "date": "2026-09-20",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 48
+      },
+      {
+        "date": "2026-09-21",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 50
+      },
+      {
+        "date": "2026-09-22",
+        "checks": 1437,
+        "operational": 1437,
+        "avgLatency": 57
+      },
+      {
+        "date": "2026-09-23",
+        "checks": 1437,
+        "operational": 1437,
+        "avgLatency": 54
+      },
+      {
+        "date": "2026-09-24",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 50
+      },
+      {
+        "date": "2026-09-25",
+        "checks": 1435,
+        "operational": 1435,
+        "avgLatency": 51
+      },
+      {
+        "date": "2026-09-26",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 46
+      },
+      {
+        "date": "2026-09-27",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 48
+      },
+      {
+        "date": "2026-09-28",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 50
+      },
+      {
+        "date": "2026-09-29",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 50
+      },
+      {
+        "date": "2026-09-30",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 49
+      },
+      {
+        "date": "2026-10-01",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 48
+      },
+      {
+        "date": "2026-10-02",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 51
+      },
+      {
+        "date": "2026-10-03",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 43
+      },
+      {
+        "date": "2026-10-04",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 42
+      },
+      {
+        "date": "2026-10-05",
+        "checks": 1436,
+        "operational": 1436,
+        "avgLatency": 53
+      },
+      {
+        "date": "2026-10-06",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 50
+      },
+      {
+        "date": "2026-10-07",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 54
+      },
+      {
+        "date": "2026-10-08",
+        "checks": 1436,
+        "operational": 1436,
+        "avgLatency": 53
+      },
+      {
+        "date": "2026-10-09",
+        "checks": 1435,
+        "operational": 1435,
+        "avgLatency": 56
+      },
+      {
+        "date": "2026-10-10",
+        "checks": 1438,
+        "operational": 1438,
+        "avgLatency": 56
+      },
+      {
+        "date": "2026-10-11",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 53
+      },
+      {
+        "date": "2026-10-12",
+        "checks": 1430,
+        "operational": 1430,
+        "avgLatency": 41
+      },
+      {
+        "date": "2026-10-13",
+        "checks": 1417,
+        "operational": 1417,
+        "avgLatency": 44
+      },
+      {
+        "date": "2026-10-14",
+        "checks": 1442,
+        "operational": 1442,
+        "avgLatency": 39
+      },
+      {
+        "date": "2026-10-15",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 40
+      },
+      {
+        "date": "2026-10-16",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 33
+      },
+      {
+        "date": "2026-10-17",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 64
+      },
+      {
+        "date": "2026-10-18",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 87
+      },
+      {
+        "date": "2026-10-19",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 47
+      },
+      {
+        "date": "2026-10-20",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 39
+      },
+      {
+        "date": "2026-10-21",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 41
+      },
+      {
+        "date": "2026-10-22",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 46
+      },
+      {
+        "date": "2026-10-23",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 58
+      },
+      {
+        "date": "2026-10-24",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 50
+      },
+      {
+        "date": "2026-10-25",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 54
+      },
+      {
+        "date": "2026-10-26",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 47
+      },
+      {
+        "date": "2026-10-27",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 35
+      },
+      {
+        "date": "2026-10-28",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 37
+      },
+      {
+        "date": "2026-10-29",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 39
+      },
+      {
+        "date": "2026-10-30",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 36
+      },
+      {
+        "date": "2026-10-31",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 25
+      },
+      {
+        "date": "2026-11-01",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 27
+      },
+      {
+        "date": "2026-11-02",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 53
+      },
+      {
+        "date": "2026-11-03",
+        "checks": 1429,
+        "operational": 1429,
+        "avgLatency": 86
+      },
+      {
+        "date": "2026-11-04",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 85
+      },
+      {
+        "date": "2026-11-05",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 28
+      },
+      {
+        "date": "2026-11-06",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 29
+      },
+      {
+        "date": "2026-11-07",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 25
+      },
+      {
+        "date": "2026-11-08",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 48
+      },
+      {
+        "date": "2026-11-09",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 41
+      },
+      {
+        "date": "2026-11-10",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 25
+      },
+      {
+        "date": "2026-11-11",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 24
+      },
+      {
+        "date": "2026-11-12",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 26
+      },
+      {
+        "date": "2026-11-13",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 61
+      },
+      {
+        "date": "2026-11-14",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 83
+      },
+      {
+        "date": "2026-11-15",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 88
+      },
+      {
+        "date": "2026-11-16",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 67
+      },
+      {
+        "date": "2026-11-17",
+        "checks": 1440,
+        "operational": 1435,
+        "avgLatency": 507
+      },
+      {
+        "date": "2026-11-18",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 481
+      },
+      {
+        "date": "2026-11-19",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 94
+      },
+      {
+        "date": "2026-11-20",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 44
+      },
+      {
+        "date": "2026-11-21",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 35
+      },
+      {
+        "date": "2026-11-22",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 20
+      },
+      {
+        "date": "2026-11-23",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 29
+      },
+      {
+        "date": "2026-11-24",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 33
+      },
+      {
+        "date": "2026-11-25",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 29
+      },
+      {
+        "date": "2026-11-26",
+        "checks": 1439,
+        "operational": 1439,
+        "avgLatency": 30
+      },
+      {
+        "date": "2026-11-27",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 29
+      },
+      {
+        "date": "2026-11-28",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 35
+      },
+      {
+        "date": "2026-11-29",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 63
+      },
+      {
+        "date": "2026-11-30",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 39
+      },
+      {
+        "date": "2026-12-01",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 78
+      },
+      {
+        "date": "2026-12-02",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 225
+      },
+      {
+        "date": "2026-12-03",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 95
+      },
+      {
+        "date": "2026-12-04",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 36
+      },
+      {
+        "date": "2026-12-05",
+        "checks": 1441,
+        "operational": 1441,
+        "avgLatency": 33
+      },
+      {
+        "date": "2026-12-06",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 28
+      },
+      {
+        "date": "2026-12-07",
+        "checks": 1440,
+        "operational": 1440,
+        "avgLatency": 34
+      }
+    ]
+  }
+}

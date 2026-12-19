@@ -1,0 +1,627 @@
+@import "tailwindcss";
+@source "../../../../packages/ui/src";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: var(--font-geist-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-baseline: var(--baseline);
+  --color-baseline-muted: var(--baseline-muted);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  /* Stripe cool grayscale + Vercel/Geist crisp surfaces */
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #0f172a;
+  --primary-foreground: #f8fafc;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #4f46e5;
+  --baseline: #4f46e5;
+  --baseline-muted: #eef2ff;
+  --radius: 0.5rem;
+  /* Atmospheric tint sampled by the WebGL manta for fog / haze */
+  --hero-mist: #eef3fa;
+}
+
+.dark {
+  /* Precision Dark Terminal mode */
+  --background: #090b10;
+  --foreground: #eef2f6;
+  --card: #0f131b;
+  --card-foreground: #eef2f6;
+  --popover: #111620;
+  --popover-foreground: #eef2f6;
+  --primary: #f8fafc;
+  --primary-foreground: #090b10;
+  --secondary: #161c27;
+  --secondary-foreground: #e2e8f0;
+  --muted: #141923;
+  --muted-foreground: #8b98ad;
+  --accent: #18202d;
+  --accent-foreground: #f8fafc;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #1e2636;
+  --input: #263144;
+  --ring: #6366f1;
+  --baseline: #6366f1;
+  --baseline-muted: #1b1f3b;
+  --hero-mist: #0d1420;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision benchmark grid pattern */
+.bg-lab-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dark .bg-lab-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Subtle telemetry scan highlight */
+@keyframes telemetry-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes feed-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-telemetry-pulse {
+  animation: telemetry-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-feed-enter {
+  animation: feed-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   Hero atmosphere — shallow-light water the manta glides through.
+   The scene is drawn on two canvases; these layers establish its water,
+   its surface light, and the readability veil over the left copy column.
+   ========================================================================== */
+.hero-water {
+  background:
+    radial-gradient(
+      96% 62% at 74% 24%,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(242, 247, 252, 0.74) 38%,
+      rgba(234, 241, 249, 0.3) 64%,
+      rgba(248, 250, 252, 0) 84%
+    ),
+    radial-gradient(
+      68% 72% at 94% 48%,
+      rgba(199, 219, 240, 0.46) 0%,
+      rgba(226, 236, 247, 0.22) 48%,
+      rgba(248, 250, 252, 0) 78%
+    ),
+    linear-gradient(180deg, #f7fafd 0%, #edf3fa 44%, #f1f6fb 78%, #f6f9fc 100%);
+}
+
+.dark .hero-water {
+  background:
+    radial-gradient(
+      96% 62% at 74% 24%,
+      rgba(88, 118, 164, 0.28) 0%,
+      rgba(42, 60, 88, 0.18) 42%,
+      rgba(9, 11, 16, 0) 80%
+    ),
+    radial-gradient(
+      68% 72% at 94% 48%,
+      rgba(56, 98, 150, 0.22) 0%,
+      rgba(20, 32, 50, 0.14) 50%,
+      rgba(9, 11, 16, 0) 78%
+    ),
+    linear-gradient(180deg, #0c1119 0%, #0b111a 46%, #0a0f17 80%, #090b10 100%);
+}
+
+/* Left-to-right veil: opaque enough that copy always wins, but it dissolves
+   well before the manta so the scene keeps flowing behind the columns. */
+.hero-veil {
+  background: linear-gradient(
+    90deg,
+    rgba(248, 250, 252, 0.94) 0%,
+    rgba(248, 250, 252, 0.86) 24%,
+    rgba(247, 250, 252, 0.58) 40%,
+    rgba(247, 250, 252, 0.18) 54%,
+    rgba(248, 250, 252, 0) 66%
+  );
+}
+
+.dark .hero-veil {
+  background: linear-gradient(
+    90deg,
+    rgba(9, 11, 16, 0.92) 0%,
+    rgba(10, 14, 21, 0.82) 24%,
+    rgba(11, 16, 24, 0.52) 40%,
+    rgba(11, 16, 24, 0.14) 54%,
+    rgba(9, 11, 16, 0) 66%
+  );
+}
+
+@media (max-width: 1023px) {
+  .hero-veil {
+    background: linear-gradient(
+      180deg,
+      rgba(248, 250, 252, 0.95) 0%,
+      rgba(248, 250, 252, 0.88) 46%,
+      rgba(248, 250, 252, 0.5) 68%,
+      rgba(248, 250, 252, 0) 84%
+    );
+  }
+
+  .dark .hero-veil {
+    background: linear-gradient(
+      180deg,
+      rgba(9, 11, 16, 0.94) 0%,
+      rgba(10, 14, 21, 0.86) 46%,
+      rgba(11, 16, 24, 0.46) 68%,
+      rgba(9, 11, 16, 0) 84%
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-water,
+  .hero-veil {
+    background-attachment: initial;
+  }
+}
+
+/* ==========================================================================
+   3D Frosted Glass Stage & GPU-Composited Motion System
+   ========================================================================== */
+.glass-stage-perspective {
+  perspective: 1200px;
+}
+
+.glass-prism-3d {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  will-change: transform;
+}
+
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(248, 250, 252, 0.62) 100%
+  );
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 24px 56px -18px rgba(15, 23, 42, 0.14),
+    0 4px 16px -4px rgba(79, 70, 229, 0.08),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(226, 232, 240, 0.55);
+}
+
+.dark .glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(19, 25, 38, 0.78) 0%,
+    rgba(12, 16, 24, 0.66) 100%
+  );
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow:
+    0 28px 64px -18px rgba(0, 0, 0, 0.65),
+    0 6px 20px -4px rgba(99, 102, 241, 0.14),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(99, 102, 241, 0.1);
+}
+
+.glass-chip {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 14px 32px -10px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(226, 232, 240, 0.5);
+}
+
+.dark .glass-chip {
+  background: rgba(17, 23, 35, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow:
+    0 18px 36px -12px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+
+.glass-specular {
+  background: radial-gradient(
+    380px circle at var(--gx, 50%) var(--gy, 35%),
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(99, 102, 241, 0.08) 38%,
+    transparent 72%
+  );
+  will-change: background;
+}
+
+.dark .glass-specular {
+  background: radial-gradient(
+    380px circle at var(--gx, 50%) var(--gy, 35%),
+    rgba(129, 140, 248, 0.18) 0%,
+    rgba(56, 189, 248, 0.06) 40%,
+    transparent 72%
+  );
+}
+
+.glass-depth-back {
+  transform: translate3d(0, 0, -28px);
+}
+
+.glass-depth-mid {
+  transform: translate3d(0, 0, 18px);
+}
+
+.glass-depth-front {
+  transform: translate3d(0, 0, 40px);
+}
+
+/* Smooth GPU reveal for Screen 2 transition */
+.screen-reveal {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.screen-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 40px);
+  }
+  50% {
+    transform: translate3d(0, -5px, 40px);
+  }
+}
+
+.animate-float-front {
+  animation: float-gentle 5.5s ease-in-out infinite;
+}
+
+/* 3D Frosted Glass Galaxy Nodes & Sculpted Center Prism */
+.galaxy-core-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(238, 242, 255, 0.72) 48%,
+    rgba(224, 231, 255, 0.62) 100%
+  );
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 20px 50px -12px rgba(79, 70, 229, 0.25),
+    0 8px 20px -6px rgba(15, 23, 42, 0.12),
+    inset 0 2px 4px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -3px 8px 0 rgba(99, 102, 241, 0.14);
+}
+
+.dark .galaxy-core-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(30, 39, 60, 0.86) 0%,
+    rgba(22, 29, 48, 0.74) 50%,
+    rgba(17, 22, 38, 0.7) 100%
+  );
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  box-shadow:
+    0 24px 56px -12px rgba(0, 0, 0, 0.7),
+    0 0 36px -6px rgba(99, 102, 241, 0.3),
+    inset 0 1px 2px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -4px 10px 0 rgba(99, 102, 241, 0.22);
+}
+
+.galaxy-glass-node {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 8px 20px -6px rgba(15, 23, 42, 0.13),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(226, 232, 240, 0.45);
+  will-change: transform, opacity;
+}
+
+.dark .galaxy-glass-node {
+  background: rgba(15, 21, 34, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow:
+    0 10px 24px -6px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+.galaxy-glass-node:hover,
+.galaxy-glass-node[data-active="true"] {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(99, 102, 241, 0.55);
+  box-shadow:
+    0 12px 28px -6px rgba(79, 70, 229, 0.24),
+    inset 0 1px 0 0 rgba(255, 255, 255, 1);
+}
+
+.dark .galaxy-glass-node:hover,
+.dark .galaxy-glass-node[data-active="true"] {
+  background: rgba(23, 31, 49, 0.95);
+  border-color: rgba(129, 140, 248, 0.65);
+  box-shadow:
+    0 12px 30px -6px rgba(99, 102, 241, 0.35),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Compact frosted-glass detail popover for Galaxy hover (zero <13px text) */
+.constellation-popover {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(246, 250, 255, 0.68) 60%,
+    rgba(235, 242, 252, 0.58) 100%
+  );
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  box-shadow:
+    0 16px 32px -14px rgba(15, 23, 42, 0.18),
+    0 3px 8px -3px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96);
+}
+
+.dark .constellation-popover {
+  background: linear-gradient(
+    145deg,
+    rgba(22, 30, 46, 0.84) 0%,
+    rgba(13, 18, 30, 0.74) 100%
+  );
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow:
+    0 18px 36px -14px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Sculpted Freestanding O+B Frosted-Glass Core Backdrop */
+.ob-frosted-backdrop {
+  background: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(226, 236, 248, 0.36) 52%,
+    rgba(186, 230, 253, 0.3) 100%
+  );
+  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+}
+
+.dark .ob-frosted-backdrop {
+  background: linear-gradient(
+    140deg,
+    rgba(30, 41, 59, 0.66) 0%,
+    rgba(15, 23, 42, 0.52) 55%,
+    rgba(14, 116, 144, 0.28) 100%
+  );
+  backdrop-filter: blur(16px) saturate(185%);
+  -webkit-backdrop-filter: blur(16px) saturate(185%);
+}
+
+/* Orbiting Mark-Only Frosted-Glass Medallion */
+.galaxy-mark-medallion {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(241, 245, 249, 0.62) 100%
+  );
+  backdrop-filter: blur(12px) saturate(170%);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 8px 20px -6px rgba(15, 23, 42, 0.15),
+    0 1.5px 0 0 rgba(148, 163, 184, 0.28),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.98);
+  will-change: transform, opacity;
+}
+
+.dark .galaxy-mark-medallion {
+  background: linear-gradient(
+    145deg,
+    rgba(22, 30, 46, 0.82) 0%,
+    rgba(13, 19, 31, 0.68) 100%
+  );
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow:
+    0 10px 24px -6px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+.galaxy-mark-medallion:hover,
+.galaxy-mark-medallion[data-active="true"] {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(14, 116, 144, 0.48);
+  box-shadow:
+    0 14px 28px -6px rgba(15, 23, 42, 0.22),
+    0 0 0 3px rgba(56, 189, 248, 0.16),
+    inset 0 1px 0 0 rgba(255, 255, 255, 1);
+}
+
+.dark .galaxy-mark-medallion:hover,
+.dark .galaxy-mark-medallion[data-active="true"] {
+  background: rgba(28, 39, 60, 0.95);
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow:
+    0 14px 30px -6px rgba(0, 0, 0, 0.75),
+    0 0 0 3px rgba(56, 189, 248, 0.18),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-prism-3d {
+    transform: none !important;
+  }
+  .animate-float-front,
+  .animate-telemetry-pulse {
+    animation: none !important;
+  }
+  .screen-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Subtle custom scrollbars for high-density tables */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+/* ==========================================================================
+   OP Control Plane — Independent Warm Stone + Charcoal + Deep Teal Theme
+   Scoped strictly to /op/* via .op-theme (and body:has(.op-theme) so Radix
+   Dialog/Popover portals inherit the exact OP palette without affecting C-end).
+   ========================================================================== */
+body:has(.op-theme),
+.op-theme {
+  --background: #f4f2ec;
+  --foreground: #181a18;
+  --card: #ffffff;
+  --card-foreground: #181a18;
+  --popover: #ffffff;
+  --popover-foreground: #181a18;
+  --primary: #0f766e;
+  --primary-foreground: #f8faf9;
+  --secondary: #eae6dc;
+  --secondary-foreground: #1f2321;
+  --muted: #efece4;
+  --muted-foreground: #5f6560;
+  --accent: #e5e0d4;
+  --accent-foreground: #181a18;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #dfdace;
+  --input: #cbc4b6;
+  --ring: #0f766e;
+  --baseline: #0f766e;
+  --baseline-muted: #e6f4f1;
+  --radius: 0.375rem;
+}
+
+body:has(.op-theme) ::selection {
+  background: rgba(15, 118, 110, 0.18);
+  color: #115e59;
+}
+
+.op-sidebar-surface {
+  background: #141716;
+  color: #e7e5df;
+  border-color: #252a28;
+}
+
+.op-login-hero {
+  background:
+    radial-gradient(
+      80% 70% at 15% 18%,
+      rgba(15, 118, 110, 0.24) 0%,
+      rgba(15, 118, 110, 0) 68%
+    ),
+    radial-gradient(
+      60% 60% at 88% 82%,
+      rgba(217, 119, 6, 0.12) 0%,
+      rgba(217, 119, 6, 0) 65%
+    ),
+    linear-gradient(160deg, #131615 0%, #191d1b 55%, #111413 100%);
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@ob/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./submissions": "./src/submissions.ts",
+    "./probe-region": "./src/probe-region.ts",
+    "./public": "./src/public.ts",
+    "./op": "./src/op.ts",
+    "./runner": "./src/runner.ts",
+    "./format-metric": "./src/format-metric.ts",
+    "./utils": "./src/utils.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.3.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}

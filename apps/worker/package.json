@@ -1,0 +1,26 @@
+{
+  "name": "@ob/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./runner/execute": "./src/runner/execute.ts",
+    "./runner/adapters": "./src/runner/adapters.ts",
+    "./runner/cases": "./src/runner/cases.ts"
+  },
+  "scripts": {
+    "start:control": "tsx --env-file-if-exists=.env.local src/control.ts",
+    "start:runner": "tsx --env-file-if-exists=.env.local src/runner/index.ts",
+    "start:external-sync": "tsx --env-file-if-exists=.env.local src/external-sync.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ob/contracts": "workspace:*",
+    "@ob/core": "workspace:*",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

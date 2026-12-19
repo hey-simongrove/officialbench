@@ -1,0 +1,26 @@
+{
+  "name": "officialbench",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --filter @ob/web dev",
+    "dev:op": "pnpm --filter @ob/op dev",
+    "dev:control": "pnpm --filter @ob/worker start:control",
+    "dev:runner": "pnpm --filter @ob/worker start:runner",
+    "dev:external-sync": "pnpm --filter @ob/worker start:external-sync",
+    "build": "pnpm --filter @ob/web build && pnpm --filter @ob/op build",
+    "build:web": "pnpm --filter @ob/web build",
+    "build:op": "pnpm --filter @ob/op build",
+    "typecheck": "pnpm -r typecheck && tsc --noEmit",
+    "op:create-admin": "tsx scripts/create-admin.ts"
+  },
+  "devDependencies": {
+    "@ob/contracts": "workspace:*",
+    "@ob/core": "workspace:*",
+    "@ob/worker": "workspace:*",
+    "@types/node": "^22.15.0",
+    "mysql2": "^3.26.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.3"
+  }
+}

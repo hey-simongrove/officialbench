@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# next.js
+.next/
+out/
+
+# production
+/build
+dist/
+
+# env (ignore all real env files across workspace; only allow .env.example templates)
+.env
+.env.*
+!.env.example
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+pnpm-debug.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# local test artifacts & backups
+/.secrets-relay/
+*.key
+.secrets-test/
+coverage/
+test-results/
+playwright-report/
+.pgdata-test/
+.agy-briefs
+screenshots-preview
+screenshots
+.env.local.example
+.env.local.bak*

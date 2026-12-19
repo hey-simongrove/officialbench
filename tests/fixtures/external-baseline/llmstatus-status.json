@@ -1,0 +1,694 @@
+{
+  "updatedAt": "2026-12-08T08:08:06.356Z",
+  "providers": {
+    "openai": {
+      "id": "openai",
+      "name": "OpenAI",
+      "status": "operational",
+      "latency": 252,
+      "description": "All Systems Operational",
+      "advisory": {
+        "indicator": "none",
+        "description": "All Systems Operational"
+      },
+      "checkedAt": "2026-12-08T08:08:04.889Z",
+      "history": [
+        {
+          "t": "2026-12-08T08:06:04.906Z",
+          "s": "operational",
+          "l": 258
+        },
+        {
+          "t": "2026-12-08T08:07:04.932Z",
+          "s": "operational",
+          "l": 264
+        },
+        {
+          "t": "2026-12-08T08:08:04.889Z",
+          "s": "operational",
+          "l": 252
+        }
+      ],
+      "daily": []
+    },
+    "anthropic": {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "status": "operational",
+      "latency": 257,
+      "description": "All Systems Operational",
+      "advisory": {
+        "indicator": "none",
+        "description": "All Systems Operational"
+      },
+      "checkedAt": "2026-12-08T08:08:04.972Z",
+      "history": [
+        {
+          "t": "2026-12-08T08:06:04.906Z",
+          "s": "operational",
+          "l": 258
+        },
+        {
+          "t": "2026-12-08T08:07:04.926Z",
+          "s": "operational",
+          "l": 258
+        },
+        {
+          "t": "2026-12-08T08:08:04.972Z",
+          "s": "operational",
+          "l": 257
+        }
+      ],
+      "daily": []
+    },
+    "gemini": {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "status": "operational",
+      "latency": 21,
+      "description": "Reachable",
+      "advisory": null,
+      "checkedAt": "2026-12-08T08:08:04.658Z",
+      "history": [
+        {
+          "t": "2026-12-08T08:06:04.697Z",
+          "s": "operational",
+          "l": 49
+        },
+        {
+          "t": "2026-12-08T08:07:04.704Z",
+          "s": "operational",
+          "l": 36
+        },
+        {
+          "t": "2026-12-08T08:08:04.658Z",
+          "s": "operational",
+          "l": 21
+        }
+      ],
+      "daily": []
+    }
+  },
+  "incidents": [
+    {
+      "id": "inc_1796628785984_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-12-07T07:33:05.984Z",
+      "endedAt": "2026-12-07T08:26:05.479Z",
+      "duration": 3179,
+      "peakLatency": 317,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) major outage"
+    },
+    {
+      "id": "inc_1796569686313_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "degraded",
+      "startedAt": "2026-12-06T15:08:06.313Z",
+      "endedAt": "2026-12-06T15:13:05.934Z",
+      "duration": 300,
+      "peakLatency": 1264,
+      "description": "Latency 1264ms is 8.5\u00d7 recent average (148ms)"
+    },
+    {
+      "id": "inc_1795775876753_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-11-27T10:37:56.753Z",
+      "endedAt": "2026-11-27T10:41:56.643Z",
+      "duration": 240,
+      "peakLatency": 125,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) partial outage"
+    },
+    {
+      "id": "inc_1795697327931_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "outage",
+      "startedAt": "2026-11-26T12:48:47.931Z",
+      "endedAt": "2026-11-26T12:50:18.920Z",
+      "duration": 91,
+      "peakLatency": 15000,
+      "description": "Timeout"
+    },
+    {
+      "id": "inc_1795694122480_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "degraded",
+      "startedAt": "2026-11-26T11:55:22.480Z",
+      "endedAt": "2026-11-26T11:58:19.282Z",
+      "duration": 177,
+      "peakLatency": 8794,
+      "description": "Latency 4578ms is 4.7\u00d7 recent average (972ms)"
+    },
+    {
+      "id": "inc_1795693580785_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "degraded",
+      "startedAt": "2026-11-26T11:46:20.785Z",
+      "endedAt": "2026-11-26T11:48:19.261Z",
+      "duration": 118,
+      "peakLatency": 3089,
+      "description": "Latency 3089ms is 3.9\u00d7 recent average (798ms)"
+    },
+    {
+      "id": "inc_1795678592012_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "degraded",
+      "startedAt": "2026-11-26T07:36:32.012Z",
+      "endedAt": "2026-11-26T07:38:36.577Z",
+      "duration": 125,
+      "peakLatency": 13999,
+      "description": "Slow response (14.0s)"
+    },
+    {
+      "id": "inc_1795678547876_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "outage",
+      "startedAt": "2026-11-26T07:35:47.876Z",
+      "endedAt": "2026-11-26T07:36:32.012Z",
+      "duration": 44,
+      "peakLatency": 15000,
+      "description": "Timeout"
+    },
+    {
+      "id": "inc_1795626391820_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "degraded",
+      "startedAt": "2026-11-25T17:06:31.820Z",
+      "endedAt": "2026-11-25T17:09:19.234Z",
+      "duration": 167,
+      "peakLatency": 13898,
+      "description": "Slow response (13.9s)"
+    },
+    {
+      "id": "inc_1795540934768_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-11-24T17:22:14.768Z",
+      "endedAt": "2026-11-24T17:29:14.623Z",
+      "duration": 420,
+      "peakLatency": 138,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) partial outage"
+    },
+    {
+      "id": "inc_1795454527068_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "degraded",
+      "startedAt": "2026-11-23T17:22:07.068Z",
+      "endedAt": "2026-11-23T17:28:23.391Z",
+      "duration": 376,
+      "peakLatency": 14214,
+      "description": "Latency 2632ms is 3.3\u00d7 recent average (809ms)"
+    },
+    {
+      "id": "inc_1795427525056_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-11-23T09:52:05.056Z",
+      "endedAt": "2026-11-23T10:01:05.019Z",
+      "duration": 540,
+      "peakLatency": 278,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) partial outage"
+    },
+    {
+      "id": "inc_1795258612200_mistral",
+      "providerId": "mistral",
+      "providerName": "Mistral",
+      "statusPage": "https://status.mistral.ai",
+      "status": "degraded",
+      "startedAt": "2026-11-21T10:56:52.200Z",
+      "endedAt": "2026-11-21T10:58:51.200Z",
+      "duration": 119,
+      "peakLatency": 1399,
+      "description": "Latency 1399ms is 11.5\u00d7 recent average (122ms)"
+    },
+    {
+      "id": "inc_1795104199293_openai",
+      "providerId": "openai",
+      "providerName": "OpenAI",
+      "statusPage": "https://status.openai.com",
+      "status": "degraded",
+      "startedAt": "2026-11-19T16:03:19.293Z",
+      "endedAt": "2026-11-19T16:23:19.869Z",
+      "duration": 1201,
+      "peakLatency": 297,
+      "description": "API responding but OpenAI reports: Chat Completions partial outage, Responses partial outage"
+    },
+    {
+      "id": "inc_1795079600824_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-11-19T09:13:20.824Z",
+      "endedAt": "2026-11-19T09:35:19.332Z",
+      "duration": 1319,
+      "peakLatency": 487,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) partial outage"
+    },
+    {
+      "id": "inc_1794955213060_gemini",
+      "providerId": "gemini",
+      "providerName": "Google Gemini",
+      "statusPage": "https://status.cloud.google.com",
+      "status": "degraded",
+      "startedAt": "2026-11-17T22:40:13.060Z",
+      "endedAt": "2026-11-17T22:43:12.780Z",
+      "duration": 180,
+      "peakLatency": 1083,
+      "description": "Latency 1017ms is 3.3\u00d7 recent average (309ms)"
+    },
+    {
+      "id": "inc_1794940333059_gemini",
+      "providerId": "gemini",
+      "providerName": "Google Gemini",
+      "statusPage": "https://status.cloud.google.com",
+      "status": "degraded",
+      "startedAt": "2026-11-17T18:32:13.059Z",
+      "endedAt": "2026-11-17T18:34:12.892Z",
+      "duration": 120,
+      "peakLatency": 1059,
+      "description": "Latency 1015ms is 3.0\u00d7 recent average (333ms)"
+    },
+    {
+      "id": "inc_1794873438519_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-11-16T23:57:18.519Z",
+      "endedAt": "2026-11-16T23:59:16.630Z",
+      "duration": 118,
+      "peakLatency": 2408,
+      "description": "Latency 2408ms is 9.8\u00d7 recent average (247ms)"
+    },
+    {
+      "id": "inc_1794815536625_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-11-16T07:52:16.625Z",
+      "endedAt": "2026-11-16T09:07:16.528Z",
+      "duration": 4500,
+      "peakLatency": 206,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) partial outage"
+    },
+    {
+      "id": "inc_1794575532207_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-11-13T13:12:12.207Z",
+      "endedAt": "2026-11-13T15:35:12.226Z",
+      "duration": 8580,
+      "peakLatency": 99,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) partial outage"
+    },
+    {
+      "id": "inc_1794074607237_together",
+      "providerId": "together",
+      "providerName": "Together AI",
+      "statusPage": "https://status.together.ai",
+      "status": "degraded",
+      "startedAt": "2026-11-07T18:03:27.237Z",
+      "endedAt": "2026-11-07T18:05:26.017Z",
+      "duration": 119,
+      "peakLatency": 1647,
+      "description": "Latency 1647ms is 4.8\u00d7 recent average (341ms)"
+    },
+    {
+      "id": "inc_1793113894992_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-10-27T15:11:34.992Z",
+      "endedAt": "2026-10-27T15:54:35.600Z",
+      "duration": 2581,
+      "peakLatency": 178,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) partial outage"
+    },
+    {
+      "id": "inc_1793092655019_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-10-27T09:17:35.019Z",
+      "endedAt": "2026-10-27T09:39:36.084Z",
+      "duration": 1321,
+      "peakLatency": 132,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) partial outage"
+    },
+    {
+      "id": "inc_1792916375230_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-10-25T08:19:35.230Z",
+      "endedAt": "2026-10-25T08:32:35.487Z",
+      "duration": 780,
+      "peakLatency": 178,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) partial outage"
+    },
+    {
+      "id": "inc_1792908996523_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-10-25T06:16:36.523Z",
+      "endedAt": "2026-10-25T06:37:35.203Z",
+      "duration": 1259,
+      "peakLatency": 116,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) partial outage"
+    },
+    {
+      "id": "inc_1792819235581_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-10-24T05:20:35.581Z",
+      "endedAt": "2026-10-24T05:26:35.864Z",
+      "duration": 360,
+      "peakLatency": 109,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) partial outage"
+    },
+    {
+      "id": "inc_1792802049318_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-10-24T00:34:09.318Z",
+      "endedAt": "2026-10-24T00:42:09.896Z",
+      "duration": 481,
+      "peakLatency": 106,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) partial outage"
+    },
+    {
+      "id": "inc_1792798809995_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-10-23T23:40:09.995Z",
+      "endedAt": "2026-10-23T23:56:09.987Z",
+      "duration": 960,
+      "peakLatency": 110,
+      "description": "API responding but Anthropic reports: Claude API (api.anthropic.com) major outage"
+    },
+    {
+      "id": "inc_1791909028907_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "outage",
+      "startedAt": "2026-10-13T16:30:28.907Z",
+      "endedAt": "2026-10-13T16:33:23.859Z",
+      "duration": 175,
+      "peakLatency": 15000,
+      "description": "Timeout"
+    },
+    {
+      "id": "inc_1791907711563_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "outage",
+      "startedAt": "2026-10-13T16:08:31.563Z",
+      "endedAt": "2026-10-13T16:19:29.552Z",
+      "duration": 658,
+      "peakLatency": 15000,
+      "description": "Timeout"
+    },
+    {
+      "id": "inc_1791904098042_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "degraded",
+      "startedAt": "2026-10-13T15:08:18.042Z",
+      "endedAt": "2026-10-13T15:10:10.860Z",
+      "duration": 113,
+      "peakLatency": 8504,
+      "description": "Latency 8504ms is 20.1\u00d7 recent average (423ms)"
+    },
+    {
+      "id": "inc_1791818412289_xai",
+      "providerId": "xai",
+      "providerName": "xAI (Grok)",
+      "statusPage": "https://status.x.ai",
+      "status": "degraded",
+      "startedAt": "2026-10-12T15:20:12.289Z",
+      "endedAt": "2026-10-12T15:22:26.769Z",
+      "duration": 134,
+      "peakLatency": 2632,
+      "description": "Latency 2632ms is 5.9\u00d7 recent average (446ms)"
+    },
+    {
+      "id": "inc_1791623873657_perplexity",
+      "providerId": "perplexity",
+      "providerName": "Perplexity",
+      "statusPage": "https://status.perplexity.ai",
+      "status": "degraded",
+      "startedAt": "2026-10-10T09:17:53.657Z",
+      "endedAt": "2026-10-10T09:19:27.407Z",
+      "duration": 94,
+      "peakLatency": 1235,
+      "description": "Latency 1235ms is 4.9\u00d7 recent average (253ms)"
+    },
+    {
+      "id": "inc_1791398976062_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "degraded",
+      "startedAt": "2026-10-07T18:49:36.062Z",
+      "endedAt": "2026-10-07T18:51:29.339Z",
+      "duration": 113,
+      "peakLatency": 4419,
+      "description": "Latency 4419ms is 10.8\u00d7 recent average (407ms)"
+    },
+    {
+      "id": "inc_1791396450793_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "degraded",
+      "startedAt": "2026-10-07T18:07:30.793Z",
+      "endedAt": "2026-10-07T18:09:32.384Z",
+      "duration": 122,
+      "peakLatency": 2046,
+      "description": "Latency 2046ms is 4.7\u00d7 recent average (434ms)"
+    },
+    {
+      "id": "inc_1791390046361_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "degraded",
+      "startedAt": "2026-10-07T16:20:46.361Z",
+      "endedAt": "2026-10-07T16:22:33.156Z",
+      "duration": 107,
+      "peakLatency": 2902,
+      "description": "Latency 2902ms is 6.7\u00d7 recent average (433ms)"
+    },
+    {
+      "id": "inc_1789516366305_openai",
+      "providerId": "openai",
+      "providerName": "OpenAI",
+      "statusPage": "https://status.openai.com",
+      "status": "degraded",
+      "startedAt": "2026-09-15T23:52:46.305Z",
+      "endedAt": "2026-09-16T00:31:46.448Z",
+      "duration": 2340,
+      "peakLatency": 211,
+      "description": "API responding but OpenAI reports: Partial System Outage"
+    },
+    {
+      "id": "inc_1789159902279_bedrock",
+      "providerId": "bedrock",
+      "providerName": "AWS Bedrock",
+      "statusPage": "https://health.aws.amazon.com/health/status",
+      "status": "degraded",
+      "startedAt": "2026-09-11T20:51:42.279Z",
+      "endedAt": "2026-09-11T20:56:45.607Z",
+      "duration": 303,
+      "peakLatency": 13300,
+      "description": "Latency 2940ms is 6.8\u00d7 recent average (434ms)"
+    },
+    {
+      "id": "inc_1788526167687_groq",
+      "providerId": "groq",
+      "providerName": "Groq",
+      "statusPage": "https://status.groq.com",
+      "status": "degraded",
+      "startedAt": "2026-09-04T12:49:27.687Z",
+      "endedAt": "2026-09-04T12:52:24.817Z",
+      "duration": 177,
+      "peakLatency": 1465,
+      "description": "Latency 1219ms is 5.3\u00d7 recent average (229ms)"
+    },
+    {
+      "id": "inc_1788526106588_gemini",
+      "providerId": "gemini",
+      "providerName": "Google Gemini",
+      "statusPage": "https://status.cloud.google.com",
+      "status": "degraded",
+      "startedAt": "2026-09-04T12:48:26.588Z",
+      "endedAt": "2026-09-04T12:52:24.416Z",
+      "duration": 238,
+      "peakLatency": 12961,
+      "description": "Latency 3019ms is 32.4\u00d7 recent average (93ms)"
+    },
+    {
+      "id": "inc_1787695658193_mistral",
+      "providerId": "mistral",
+      "providerName": "Mistral",
+      "statusPage": "https://status.mistral.ai",
+      "status": "outage",
+      "startedAt": "2026-08-25T22:07:38.193Z",
+      "endedAt": "2026-08-25T22:12:24.141Z",
+      "duration": 286,
+      "peakLatency": 15000,
+      "description": "Timeout"
+    },
+    {
+      "id": "inc_1786917747937_anthropic",
+      "providerId": "anthropic",
+      "providerName": "Anthropic",
+      "statusPage": "https://status.claude.com",
+      "status": "degraded",
+      "startedAt": "2026-08-16T22:02:27.937Z",
+      "endedAt": "2026-08-16T22:36:27.819Z",
+      "duration": 2040,
+      "peakLatency": 127,
+      "description": "API responding but Anthropic reports: Partial System Outage"
+    },
+    {
+      "id": "inc_1786394473451_gemini",
+      "providerId": "gemini",
+      "providerName": "Google Gemini",
+      "statusPage": "https://status.cloud.google.com",
+      "status": "degraded",
+      "startedAt": "2026-08-10T20:41:13.451Z",
+      "endedAt": "2026-08-10T20:42:28.201Z",
+      "duration": 75,
+      "peakLatency": 1012,
+      "description": "Latency 1012ms is 5.7\u00d7 recent average (177ms)"
+    },
+    {
+      "id": "inc_1786394293468_gemini",
+      "providerId": "gemini",
+      "providerName": "Google Gemini",
+      "statusPage": "https://status.cloud.google.com",
+      "status": "degraded",
+      "startedAt": "2026-08-10T20:38:13.468Z",
+      "endedAt": "2026-08-10T20:40:13.061Z",
+      "duration": 120,
+      "peakLatency": 1106,
+      "description": "Latency 1002ms is 4.1\u00d7 recent average (242ms)"
+    },
+    {
+      "id": "inc_1786388473890_gemini",
+      "providerId": "gemini",
+      "providerName": "Google Gemini",
+      "statusPage": "https://status.cloud.google.com",
+      "status": "degraded",
+      "startedAt": "2026-08-10T19:01:13.890Z",
+      "endedAt": "2026-08-10T19:02:13.069Z",
+      "duration": 59,
+      "peakLatency": 1165,
+      "description": "Latency 1165ms is 3.2\u00d7 recent average (365ms)"
+    },
+    {
+      "id": "inc_1786285394210_together",
+      "providerId": "together",
+      "providerName": "Together AI",
+      "statusPage": "https://status.together.ai",
+      "status": "degraded",
+      "startedAt": "2026-08-09T14:23:14.210Z",
+      "endedAt": "2026-08-09T14:24:13.213Z",
+      "duration": 59,
+      "peakLatency": 1535,
+      "description": "Latency 1535ms is 3.2\u00d7 recent average (487ms)"
+    },
+    {
+      "id": "inc_1786282816422_together",
+      "providerId": "together",
+      "providerName": "Together AI",
+      "statusPage": "https://status.together.ai",
+      "status": "degraded",
+      "startedAt": "2026-08-09T13:40:16.422Z",
+      "endedAt": "2026-08-09T13:41:13.205Z",
+      "duration": 57,
+      "peakLatency": 3721,
+      "description": "Latency 3721ms is 7.6\u00d7 recent average (491ms)"
+    },
+    {
+      "id": "inc_1786278558396_perplexity",
+      "providerId": "perplexity",
+      "providerName": "Perplexity",
+      "statusPage": "https://status.perplexity.ai",
+      "status": "degraded",
+      "startedAt": "2026-08-09T12:29:18.396Z",
+      "endedAt": "2026-08-09T12:30:28.163Z",
+      "duration": 70,
+      "peakLatency": 5778,
+      "description": "Latency 5778ms is 12.3\u00d7 recent average (470ms)"
+    },
+    {
+      "id": "inc_1786256067878_azure-openai",
+      "providerId": "azure-openai",
+      "providerName": "Azure OpenAI",
+      "statusPage": "https://status.azure.com",
+      "status": "degraded",
+      "startedAt": "2026-08-09T06:14:27.878Z",
+      "endedAt": "2026-08-09T06:15:13.010Z",
+      "duration": 45,
+      "peakLatency": 1707,
+      "description": "Latency 1707ms is 5.8\u00d7 recent average (294ms)"
+    },
+    {
+      "id": "inc_1786203287868_xai",
+      "providerId": "xai",
+      "providerName": "xAI (Grok)",
+      "statusPage": "https://status.x.ai",
+      "status": "degraded",
+      "startedAt": "2026-08-08T15:34:47.868Z",
+      "endedAt": "2026-08-08T15:35:51.011Z",
+      "duration": 63,
+      "peakLatency": 1105,
+      "description": "Latency 1105ms is 5.3\u00d7 recent average (207ms)"
+    }
+  ]
+}
