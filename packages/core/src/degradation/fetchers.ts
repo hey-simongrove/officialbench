@@ -1,3 +1,4 @@
+import { readPublicFeed } from "../public-feed";
 import { getDegradationConfig } from "./config";
 
 export type StatusVendor = "openai" | "anthropic" | "google";
@@ -52,6 +53,7 @@ export interface BenchGeckoModelsResponse {
 
 export interface VendorStatusResult {
   vendor: StatusVendor;
+  collectedAt?: Date;
   indicator: string;
   unresolvedCount: number;
   summary: string;
@@ -239,16 +241,18 @@ export async function fetchVendorStatuspage(
   }
 
   // Google Cloud incidents.json: filter active (no `end`) Vertex AI / Gemini incidents
-  const incidents = await fetchJsonWithRetry<
-    Array<{
+  const feed = await readPublicFeed("google");
+  type GoogleIncidents = Array<{
       end?: string | null;
       modified?: string;
       external_desc?: string;
       service_name?: string;
       affected_products?: Array<{ title?: string }>;
       severity?: string;
-    }>
-  >("https://status.cloud.google.com/incidents.json");
+    }>;
+  const incidents: GoogleIncidents = feed?.data ?? await fetchJsonWithRetry<GoogleIncidents>(
+    "https://status.cloud.google.com/incidents.json"
+  );
 
   const activeAi = (Array.isArray(incidents) ? incidents : []).filter((inc) => {
     if (inc.end) return false;
@@ -276,6 +280,7 @@ export async function fetchVendorStatuspage(
   return {
     vendor,
     indicator,
+    collectedAt: feed?.collectedAt,
     unresolvedCount: activeAi.length,
     summary: summary.slice(0, 250),
     updatedAt: activeAi[0]?.modified ?? null,

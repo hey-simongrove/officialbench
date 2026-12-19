@@ -1,3 +1,4 @@
+import { readPublicFeed } from "../../public-feed";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { safePublicGetJson } from "./http";
@@ -25,6 +26,10 @@ export async function fetchLiteLlmCatalog(opts?: {
       notModified: false,
       etag: null,
     };
+  }
+  const feed = await readPublicFeed("litellm");
+  if (feed) {
+    return { url: LITELLM_PRICING_URL, data: feed.data, notModified: false, etag: null };
   }
   const res = await safePublicGetJson(LITELLM_PRICING_URL, {
     etag: opts?.etag,

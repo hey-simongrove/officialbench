@@ -168,7 +168,7 @@ export async function syncOfficialStatuspages(
   for (const vendor of vendors) {
     try {
       const status = await fetchVendorStatuspage(vendor);
-      await upsertVendorStatus(status, now);
+      await upsertVendorStatus(status, status.collectedAt ?? now);
       results.set(vendor, status);
     } catch (err) {
       console.error(
