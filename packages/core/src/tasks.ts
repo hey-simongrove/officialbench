@@ -292,8 +292,7 @@ export async function scheduleDueSlots(
 
   const region = opts.region ?? GUANGZHOU;
   const nowMysql = toMysqlUtc(now);
-  let createdTasks = 0;
-
+  const values: unknown[][] = [];
   for (const row of eligible) {
     for (const item of scenariosToSchedule) {
       const slotKey = `${region}/${row.station_id}/${row.model_id}/${item.scenario}/${item.slotStart}`;
@@ -304,35 +303,27 @@ export async function scheduleDueSlots(
         .slice(0, 16);
       const taskId = crypto.randomUUID();
 
-      const ins = await execSql(
-        `INSERT IGNORE INTO probe_tasks (
-           id, slot_key, station_id, model_id, scenario, source, due_at,
-           region, method_version, config_version, config, case_seed, state,
-           lease_epoch, created_at
-         )
-         VALUES (?, ?, ?, ?, ?, 'scheduled', ?, ?, ?, ?, ?, ?, 'queued', 0, ?)`,
-        [
-          taskId,
-          slotKey,
-          row.station_id,
-          row.model_id,
-          item.scenario,
-          nowMysql,
-          region,
-          CURRENT_METHOD_VERSION,
-          row.config_version,
-          JSON.stringify(row.active_config),
-          caseSeed,
-          nowMysql,
-        ]
-      );
-
-      if (ins.affectedRows > 0) {
-        createdTasks++;
-      }
+      values.push([
+        taskId, slotKey, row.station_id, row.model_id, item.scenario, "scheduled",
+        nowMysql, region, CURRENT_METHOD_VERSION, row.config_version,
+        JSON.stringify(row.active_config), caseSeed, "queued", 0, nowMysql,
+      ]);
     }
   }
 
+  // Keep the unique slot constraint as the idempotency guard, without one round trip per slot.
+  let createdTasks = 0;
+  for (let i = 0; i < values.length; i += 100) {
+    const result = await execSql(
+      `INSERT IGNORE INTO probe_tasks (
+         id, slot_key, station_id, model_id, scenario, source, due_at,
+         region, method_version, config_version, config, case_seed, state,
+         lease_epoch, created_at
+       ) VALUES ?`,
+      [values.slice(i, i + 100)]
+    );
+    createdTasks += result.affectedRows;
+  }
   return { createdTasks };
 }
 

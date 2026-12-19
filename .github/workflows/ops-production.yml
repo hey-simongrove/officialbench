@@ -39,6 +39,7 @@ jobs:
           VERSION: ${{ needs.build.outputs.release }}
           DIGEST: ${{ needs.build.outputs.digest }}
         run: |
+          set -eo pipefail
           umask 077
           trap 'rm -f key known_hosts' EXIT
           printf '%s\n' "$KEY" >key
@@ -48,7 +49,13 @@ jobs:
           if [[ "$OP" == deploy ]]; then
             test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
             echo "$DIGEST  ops.tar.gz" | sha256sum -c -
-            "${remote[@]}" deploy "$VERSION" "$DIGEST" <ops.tar.gz
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq rdiff
+            "${remote[@]}" signature >base.sig
+            gzip -dc ops.tar.gz >ops.tar
+            rdiff delta base.sig ops.tar | gzip -1 >delta.gz
+            du -h delta.gz
+            "${remote[@]}" patch "$VERSION" "$(sha256sum ops.tar | cut -d' ' -f1)" <delta.gz
           else
             "${remote[@]}" rollback
           fi

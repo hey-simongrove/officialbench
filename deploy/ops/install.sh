@@ -4,8 +4,10 @@ set -euo pipefail
 etc=/etc/officialbench
 root=/srv/officialbench
 install -d -m755 "$root" "$root/releases" "$root/static" "$root/media"
+touch "$root/base.tar"
 install -m644 ob-*.service /etc/systemd/system/
 install -Dm644 runner.conf /etc/systemd/system/ob-worker@runner.service.d/entry.conf
+install -Dm644 runner2.conf /etc/systemd/system/ob-worker@runner2.service.d/entry.conf
 install -m755 release.py /usr/local/sbin/ob-release
 install -m644 nginx.conf /etc/nginx/sites-available/officialbench
 printf 'PORT=3211\n' > "$etc/blue.env"

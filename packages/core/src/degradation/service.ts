@@ -193,7 +193,8 @@ async function loadCachedVendorStatuses(): Promise<
     }
   >(
     `SELECT vendor, indicator, unresolved_count, summary, updated_at
-     FROM vendor_statuspage_snapshots`
+     FROM vendor_statuspage_snapshots
+     WHERE checked_at >= UTC_TIMESTAMP() - INTERVAL 2 HOUR`
   );
   const map = new Map<StatusVendor, VendorStatusResult>();
   for (const r of rows) {

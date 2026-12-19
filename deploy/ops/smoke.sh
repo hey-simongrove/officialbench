@@ -4,6 +4,11 @@ db=(mysql -h127.0.0.1 -uroot officialbench)
 "${db[@]}" < db/schema.sql
 "${db[@]}" -e "CREATE USER 'ob_op'@'%', 'ob_control'@'%', 'ob_sync'@'%'"
 sed 's/VPS_EGRESS_IP/%/g' db/op-worker-grants.sql | "${db[@]}"
+"${db[@]}" -e 'CREATE DATABASE officialbench_test'
+mysql -h127.0.0.1 -uroot officialbench_test <db/schema.sql
+DATABASE_URL=mysql://root@127.0.0.1:3306/officialbench_test ALLOW_MOCK_UPSTREAM=1 \
+  SECRET_BACKEND=mysql SECRET_MASTER_KEY="$(openssl rand -base64 32)" SECRET_MASTER_KEY_VERSION=v1 \
+  node --import tsx scripts/e2e-verify.ts
 export DATABASE_URL=mysql://root@127.0.0.1:3306/officialbench
 printf 'ci\nci-ephemeral-password\n' | pnpm exec tsx scripts/create-admin.ts
 export HOSTNAME=127.0.0.1 NODE_ENV=production OP_ORIGIN=https://ci.invalid OP_COOKIE_INSECURE=1

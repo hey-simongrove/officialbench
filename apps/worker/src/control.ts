@@ -148,7 +148,7 @@ async function main() {
         }
       }
     } catch (err) {
-      console.error("[control] tick error:", err);
+      console.error("[control] tick error:", err instanceof Error ? err.message : "unknown");
     }
   };
 

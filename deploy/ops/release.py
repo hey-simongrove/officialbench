@@ -41,10 +41,16 @@ def config(slot, old=None):
             f'map $http_x_deployment_id $op_port {{ default {ports[slot]}; {previous} }}\n')
 
 
-def receive(name, digest):
+def receive(name, digest, patch):
     path = root / "releases" / name
     with tempfile.TemporaryFile() as archive:
-        shutil.copyfileobj(sys.stdin.buffer, archive)
+        if patch:
+            # Decode as the unprivileged uploader and verify the entire reconstructed tar.
+            run("runuser", "-u", "ob-deploy", "--", "prlimit", "--fsize=268435456", "--",
+                "bash", "-o", "pipefail", "-c", "gzip -dc | rdiff patch /srv/officialbench/base.tar",
+                stdout=archive, timeout=900)
+        else:
+            shutil.copyfileobj(sys.stdin.buffer, archive)
         archive.seek(0)
         if hashlib.file_digest(archive, "sha256").hexdigest() != digest:
             sys.exit("Invalid digest")
@@ -53,8 +59,15 @@ def receive(name, digest):
         shutil.chown(path, "ob-deploy")
         # Extract as an unprivileged user. The data filter confines symlinks to this release.
         run("runuser", "-u", "ob-deploy", "--", "python3", "-I", "-c",
-            "import tarfile; tarfile.open(fileobj=open(0,'rb'),mode='r:gz').extractall(filter='data')",
+            "import tarfile; tarfile.open(fileobj=open(0,'rb'),mode='r:*').extractall(filter='data')",
             cwd=path, stdin=archive)
+        if patch:
+            archive.seek(0)
+            tmp = root / "base.next"
+            with tmp.open("wb") as target:
+                shutil.copyfileobj(archive, target)
+            tmp.chmod(0o644)
+            tmp.replace(root / "base.tar")
     op = path / "apps/op"
     if not (op / "server.js").is_file() or list(path.rglob(".env*")):
         sys.exit("Invalid standalone bundle")
@@ -100,7 +113,7 @@ def workers(slot):
     tmp.unlink(missing_ok=True)
     tmp.symlink_to(root / slot)
     tmp.replace(root / "live")
-    services = [f"ob-worker@{role}" for role in ("runner", "control", "sync")
+    services = [f"ob-worker@{role}" for role in ("runner", "runner2", "control", "sync")
                 if (etc / f"{role}.enabled").exists()]
     if services:
         run("systemctl", "restart", *services)
@@ -121,10 +134,13 @@ if len(sys.argv) == 3 and sys.argv[1] == "--drain":
         run("systemctl", "stop", service)
     sys.exit()
 cmd = sys.argv[1] if len(sys.argv) == 2 else ""
-match = re.fullmatch(f"deploy ({version}) ([a-f0-9]{{64}})", cmd)
+if cmd == "signature":
+    run("rdiff", "signature", root / "base.tar")
+    sys.exit()
+match = re.fullmatch(f"(deploy|patch) ({version}) ([a-f0-9]{{64}})", cmd)
 if match:
-    name, digest = match.groups()
-    receive(name, digest)
+    operation, name, digest = match.groups()
+    receive(name, digest, operation == "patch")
 elif cmd == "rollback" and current and slot_id(next_slot):
     name = slot_id(next_slot)
 else:
