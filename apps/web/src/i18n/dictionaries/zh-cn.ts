@@ -1,6 +1,6 @@
 export const zhCn = {
   meta: {
-    siteTitle: "OfficialBench｜全球领先AI 中转站评测平台与大模型排行榜",
+    siteTitle: "OfficialBench｜全球领先 AI 中转站评测平台与大模型排行榜",
     siteDescription: "用官方 API 直连作对照，比较 GPT、Claude、Gemini 等大模型在各 AI 中转站的价格、首字延迟、可用率和保真度。查看协议兼容性与模型降智监测，支持简中、繁中、英语、西语和日语。",
     keywords: "全球领先AI评测平台, AI 中转站评测, API 中转站排行榜, 大模型评测, LLM API 价格对比",
     relay: "AI 中转站",
