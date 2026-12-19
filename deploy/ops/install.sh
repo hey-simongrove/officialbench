@@ -9,6 +9,8 @@ install -m644 ob-*.service /etc/systemd/system/
 install -Dm644 runner.conf /etc/systemd/system/ob-worker@runner.service.d/entry.conf
 install -Dm644 runner2.conf /etc/systemd/system/ob-worker@runner2.service.d/entry.conf
 install -m755 release.py /usr/local/sbin/ob-release
+install -m755 probes.sh /usr/local/sbin/ob-probes
+install -m755 feed.py /usr/local/bin/ob-feed
 install -m644 nginx.conf /etc/nginx/sites-available/officialbench
 printf 'PORT=3211\n' > "$etc/blue.env"
 printf 'PORT=3212\n' > "$etc/green.env"

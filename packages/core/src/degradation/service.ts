@@ -180,7 +180,7 @@ export async function syncOfficialStatuspages(
   return results;
 }
 
-async function loadCachedVendorStatuses(): Promise<
+async function loadCachedVendorStatuses(forAttribution = false): Promise<
   Map<StatusVendor, VendorStatusResult>
 > {
   const rows = await queryRows<
@@ -194,7 +194,7 @@ async function loadCachedVendorStatuses(): Promise<
   >(
     `SELECT vendor, indicator, unresolved_count, summary, updated_at
      FROM vendor_statuspage_snapshots
-     WHERE checked_at >= UTC_TIMESTAMP() - INTERVAL 2 HOUR`
+     ${forAttribution ? "WHERE checked_at >= UTC_TIMESTAMP() - INTERVAL 2 HOUR" : ""}`
   );
   const map = new Map<StatusVendor, VendorStatusResult>();
   for (const r of rows) {
@@ -531,14 +531,14 @@ export async function syncBenchGeckoDegradation(
           } else {
             try {
               vendorStatus = await fetchVendorStatuspage(target.vendorKey);
-              await upsertVendorStatus(vendorStatus, now);
+              await upsertVendorStatus(vendorStatus, vendorStatus.collectedAt ?? now);
               freshStatusCache.set(target.vendorKey, vendorStatus);
             } catch (err) {
               console.error(
                 `[degradation:attribution] live statuspage check failed for ${target.vendorKey}:`,
                 err instanceof Error ? err.message : err
               );
-              const cached = await loadCachedVendorStatuses();
+              const cached = await loadCachedVendorStatuses(true);
               vendorStatus = cached.get(target.vendorKey) ?? null;
             }
           }
