@@ -1,6 +1,6 @@
 import { GUANGZHOU, isProbeRegion } from "@ob/contracts/probe-region";
 import type { Scenario } from "@ob/contracts/public";
-import { closePool } from "@ob/core/db";
+import { closePool, execSql } from "@ob/core/db";
 import { utcDateStr } from "@ob/core/external-baseline/normalize";
 import { runRetentionPurge } from "@ob/core/external-baseline/retention";
 import {
@@ -68,6 +68,13 @@ async function tick(
   let purgeHasMore = false;
   let purgeSucceeded = false;
   if (purgeNow) {
+    try {
+      await execSql(
+        "DELETE FROM station_submission_rate_limits WHERE quota_date < DATE(UTC_TIMESTAMP() + INTERVAL 8 HOUR) - INTERVAL 30 DAY"
+      );
+    } catch (err) {
+      console.error("[control] submission quota cleanup failed:", err);
+    }
     try {
       const p = await runRetentionPurge({ now });
       if (!p.skipped) {

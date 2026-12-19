@@ -1,0 +1,81 @@
+name: Web CI
+on:
+  workflow_call:
+    outputs:
+      release:
+        value: ${{ jobs.build.outputs.release }}
+      digest:
+        value: ${{ jobs.build.outputs.digest }}
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      release: ${{ steps.pack.outputs.release }}
+      digest: ${{ steps.pack.outputs.digest }}
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: officialbench
+          MYSQL_ROOT_HOST: "%"
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping" --health-interval=5s
+          --health-timeout=3s --health-retries=20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+      RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+      - run: |
+          npm install -g pnpm@12.23.0
+          pnpm install --frozen-lockfile
+          pnpm --filter @ob/worker typecheck
+          pnpm build:web
+          pnpm --filter @ob/web typecheck
+      - id: pack
+        run: |
+          test -n "$NEXT_PUBLIC_TURNSTILE_SITE_KEY"
+          out=apps/web/.next/standalone
+          cp -R apps/web/public "$out/apps/web/"
+          cp -R apps/web/.next/static "$out/apps/web/.next/"
+          test -z "$(find "$out" \( -name '.env*' -o -name '*.key' -o -name '*.pem' \) -print -quit)"
+          tar -C "$out" -czf web.tar.gz .
+          echo "release=$RELEASE_ID" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum web.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Test production bundle with restricted MySQL grants
+        run: |
+          db=(mysql -h127.0.0.1 -uroot officialbench)
+          "${db[@]}" < db/schema.sql
+          "${db[@]}" -e "CREATE USER 'ob_web'@'%'"
+          sed 's/VPS_EGRESS_IP/%/g' db/web-grants.sql | "${db[@]}"
+          export DATABASE_URL=mysql://ob_web@127.0.0.1:3306/officialbench
+          export HOSTNAME=127.0.0.1 PORT=3101 NODE_ENV=production
+          dir=$(mktemp -d)
+          tar -xzf web.tar.gz -C "$dir"
+          node "$dir/apps/web/server.js" &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3101/robots.txt >/dev/null
+          pnpm exec tsx scripts/test-web-seo.ts http://127.0.0.1:3101
+          pnpm exec tsx scripts/test-web-grants.ts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: web-${{ env.RELEASE_ID }}
+          path: web.tar.gz
+          compression-level: 0
+          retention-days: 3

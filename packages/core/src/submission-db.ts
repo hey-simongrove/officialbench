@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { isIP } from "node:net";
-import mysql, { type PoolConnection, type RowDataPacket } from "mysql2/promise";
+import type { RowDataPacket } from "mysql2/promise";
 import { z } from "zod";
 import {
   apiTypes,
@@ -11,26 +11,6 @@ import {
 } from "@ob/contracts/submissions";
 import { getPool } from "./db";
 import { ApiError } from "./validation";
-
-declare global {
-  var __officialbenchSubmissionPool: mysql.Pool | undefined;
-}
-
-function pool() {
-  const uri = process.env.SUBMISSION_DATABASE_URL;
-  if (!uri) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("SUBMISSION_DATABASE_URL is required in production");
-    }
-    return getPool();
-  }
-  return (globalThis.__officialbenchSubmissionPool ??= mysql.createPool({
-    uri,
-    connectionLimit: 5,
-    timezone: "Z",
-    charset: "utf8mb4",
-  }));
-}
 
 const optionalText = (max: number) =>
   z.string().trim().max(max).optional().default("");
@@ -104,12 +84,6 @@ function shanghaiDate(date: Date) {
   }).format(date);
 }
 
-function previousDate(date: string, days: number) {
-  const value = new Date(`${date}T00:00:00+08:00`);
-  value.setDate(value.getDate() - days);
-  return shanghaiDate(value);
-}
-
 function attemptsLimit() {
   const value = Number.parseInt(process.env.SUBMISSION_DAILY_LIMIT ?? "5", 10);
   return Number.isInteger(value) && value > 0 ? Math.min(value, 100) : 5;
@@ -129,7 +103,7 @@ export async function insertSubmission(
   const created = new Date();
   const expiresAt = new Date(created.getTime() + 30 * 86400000);
   const today = shanghaiDate(created);
-  const conn = await pool().getConnection();
+  const conn = await getPool().getConnection();
   try {
     await conn.beginTransaction();
     await conn.execute(
@@ -183,10 +157,6 @@ export async function insertSubmission(
         expiresAt,
       ],
     );
-    await conn.execute(
-      "DELETE FROM station_submission_rate_limits WHERE quota_date < ?",
-      [previousDate(today, 30)],
-    );
     await conn.commit();
     return { limited: false as const, credential, expiresAt };
   } catch (error) {
@@ -201,7 +171,7 @@ export async function lookupSubmission(credential: unknown) {
   if (typeof credential !== "string" || !credentialPattern.test(credential)) {
     throw new ApiError(422, "INVALID_CREDENTIAL", "请填写 64 位查询凭证");
   }
-  const [rows] = await pool().execute<RowDataPacket[]>(
+  const [rows] = await getPool().execute<RowDataPacket[]>(
     `SELECT site_name, status, admin_note, created_at, updated_at, expires_at
        FROM station_submissions WHERE credential = ? AND expires_at > UTC_TIMESTAMP(6)`,
     [digest(credential)],

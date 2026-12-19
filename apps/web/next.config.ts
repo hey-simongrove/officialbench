@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { DEFAULT_LOCALE } from "./src/i18n/config";
 
@@ -8,6 +9,9 @@ const UMAMI_SEND_URL =
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  output: "standalone",
+  outputFileTracingRoot: path.resolve(__dirname, "../.."),
+  deploymentId: process.env.RELEASE_ID,
   // Keep titles, canonical links and hreflang in the initial HTML head.
   htmlLimitedBots: /.*/,
   transpilePackages: ["@ob/contracts", "@ob/ui", "@ob/core"],

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import mysql, {
   type Pool,
   type PoolConnection,
@@ -19,6 +20,10 @@ export function getPool(): Pool {
     }
     globalThis.__officialbenchMysqlPool = mysql.createPool({
       uri,
+      // Some managed MySQL instances issue certificates under an instance-specific CA.
+      ssl: process.env.DATABASE_CA_PATH
+        ? { ca: readFileSync(process.env.DATABASE_CA_PATH), rejectUnauthorized: true }
+        : undefined,
       // 本地开发连接远程 MySQL 时，压缩快照等大结果集。
       compress: process.env.NODE_ENV === "development",
       waitForConnections: true,
