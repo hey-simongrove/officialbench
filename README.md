@@ -1,6 +1,10 @@
 # OfficialBench
 
-面向开发者的独立 LLM API 中转站客观基准实验室（Phase 1：完整前端预览版，基于结构化本地种子数据）。
+面向开发者的独立 LLM API 中转站客观基准实验室。
+
+## C 端生产环境
+
+[线上站点](https://officialbench.com) · [部署与回滚](plan/web-deployment.md) · [数据库配置](db/web-database.md) · [最小权限 SQL](db/web-grants.sql)
 
 ## 技术栈
 

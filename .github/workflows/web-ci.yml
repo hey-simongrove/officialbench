@@ -70,6 +70,7 @@ jobs:
           pid=$!
           trap 'kill "$pid" || true' EXIT
           curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3101/robots.txt >/dev/null
+          curl -fsS http://127.0.0.1:3101/api/internal/ready | grep -q '"empty":true'
           pnpm exec tsx scripts/test-web-seo.ts http://127.0.0.1:3101
           pnpm exec tsx scripts/test-web-grants.ts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

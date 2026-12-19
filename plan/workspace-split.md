@@ -11,9 +11,9 @@
    - 执行面（`runner`：协议适配、用例构造、HTTP/SSE 探针）无数据库依赖、无主密钥，经由 `/api/runner/*` 与控制面通信。
    - 控制面（`control`：排期、租约回收、官直基线同步、快照发布）与 OP 共享同一套数据表，留在 `apps/worker` 的 `control` 入口中。
    - 代码层面合并为单个 `apps/worker` 包，但运行时保持 **`start:control`（单实例）** 与 **`start:runner`（可水平扩并发/跨机迁移）** 两个独立进程入口。
-3. **C 端严格只读与最小依赖**：
-   - 核对全仓引用，C 端所有页面与 `/api/public/snapshot` 对服务端代码的唯一依赖是 `readPublishedSnapshot`，且只查询 `snapshots` 和 `snapshot_head` 两张表。
-   - `@ob/core` 拆分 `@ob/core/public-read` 与 `@ob/core/control` 两个子入口，`apps/web` 仅引入前者，构建产物彻底不含 `secrets.ts`、`auth.ts`、`tasks.ts`、`catalog.ts`。
+3. **C 端最小权限**
+   - Web 只读公开测评数据，仅在站点申请和限额两张表写入指定列。权限以 [C 端数据库说明](../db/web-database.md) 为准。
+   - 站点审核由 OP 执行，过期限额由 Worker 清理。禁止在 Web 环境配置管理账号、探针凭证或主密钥。
 4. **`@ob/core` 零 Next.js 依赖**：
    - 原 `src/server/` 仅 `auth.ts`、`op-guard.ts`、`validation.ts` 引用了 `next/*`。
    - 将依赖 `next/headers` / `next/server` 的 Cookie 与请求守卫留在 `apps/op/src/server/`；`validation.ts` 改为返回标准 Web `Response.json` 或纯错误结构。由此 `@ob/core` 成为纯 Node/TS 包，`apps/worker` 与 `scripts/` 无需依赖 Next.js。
@@ -63,7 +63,7 @@ officialbench/
 │
 └── apps/
     ├── web/                          # @ob/web（C 端公开站，Next.js，默认端口 3000）
-    │   ├── .env.example              # C 端独立环境变量模板（仅只读 DB）
+    │   ├── .env.example              # C 端独立环境变量模板（专用数据库账号）
     │   ├── package.json
     │   ├── next.config.ts            # transpilePackages: ["@ob/contracts", "@ob/ui", "@ob/core"]
     │   ├── postcss.config.mjs
@@ -168,9 +168,9 @@ apps/worker ──▶ @ob/contracts,         @ob/core/control  （runner 入口�
 
 ```dotenv
 # OfficialBench C 端公开站（apps/web）
-# 生产环境请使用仅具备 SELECT 权限（限定 snapshots、snapshot_head 两张表）的只读 MySQL 账号。
+# 单账号权限见 db/web-grants.sql。
 # 严禁在此端配置 SECRET_MASTER_KEY 或 RUNNER_AUTH_TOKEN。
-DATABASE_URL=mysql://ob_public_ro:change-me@127.0.0.1:3306/officialbench
+DATABASE_URL=mysql://ob_web:change-me@127.0.0.1:3306/officialbench
 ```
 
 ### 4.2 `apps/op/.env.example`（OP 管理台 + Runner 控制面 API）
@@ -237,7 +237,7 @@ RUNNER_POLL_MS=5000
 
 - **机器 A（公网展示机）**：
   - 仅部署 `apps/web`（Next.js + Nginx/CDN 对外暴露 80/443）。
-  - 通过 VPC 内网或 Tailscale 连机器 B 的 MySQL 只读账号（仅授 `snapshots`、`snapshot_head` 的 `SELECT` 权限）。
+  - 通过 TLS 连接 MySQL，使用独立的 `ob_web` 账号。
 - **机器 B（控制 + 数据库 + 起步探针）**：
   - 运行 `MySQL 8`、`apps/op`（`:3010`）、`apps/worker` 的 `start:control` 进程、`apps/worker` 的 `start:runner` 进程。
   - 探针走 `CONTROL_BASE_URL=http://127.0.0.1:3010` 调本机控制面，不对外暴露 `/api/runner/*`。

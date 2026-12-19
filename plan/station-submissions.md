@@ -4,13 +4,6 @@
 
 生产环境 C 端配置 Cloudflare Turnstile 的 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` 与 `TURNSTILE_SECRET_KEY`。两个 key 需对应 C 端公开域名，生产环境拒绝使用 Cloudflare 测试 key。
 
-C 端数据库连接需配置 `SUBMISSION_DATABASE_URL`。建议使用独立 MySQL 用户，只授予入驻表读取和插入权限：
+C 端使用单一 `DATABASE_URL`，通过 `ob_web` 连接池提交和查询进度。[列级权限](../db/web-grants.sql) 禁止 Web 读取 email、qq、更新审核结果或删除记录。上海日期超过 30 天的限额记录由 Worker control 在每日维护时删除。详见[数据库说明](../db/web-database.md)。
 
-```sql
-GRANT SELECT, INSERT ON officialbench.station_submissions TO 'ob_submission'@'应用服务器地址';
-GRANT SELECT, INSERT, UPDATE, DELETE ON officialbench.station_submission_rate_limits TO 'ob_submission'@'应用服务器地址';
-```
-
-将示例中的 schema、用户名和来源地址替换为部署配置。应用应只允许可信的 Cloudflare 代理访问，并由代理覆盖客户端 IP 请求头。OP 继续使用已有的写账号管理状态与审核说明。不要把 OP 数据库密码放入浏览器或 C 端公开环境变量。
-
-部署前确认 `DATABASE_URL` 与 `SUBMISSION_DATABASE_URL` 使用相同 schema。
+公网访问只信任 Cloudflare 回源网段，由 Nginx 重写客户端 IP 请求头。OP 使用独立账号维护审核状态和说明，管理凭证不进入 Web 环境。
