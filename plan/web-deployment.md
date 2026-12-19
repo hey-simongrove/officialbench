@@ -69,3 +69,9 @@ Nginx 校验来源网段和主机名，仅接受本机与 Cloudflare 回源，�
 ## 需要人工介入的情况
 
 日常发版只需选择 deploy 或 rollback。证书轮换、云服务授权撤销、账号二次验证或数据库白名单变更时，需由有权限的管理员处理。引入开发或测试数据前需要数据所有者确认发布范围。Turnstile 真实人机验证由实际使用者完成，自动验收不上报真实申请。
+
+## 2026-12-19 首发记录
+
+[首个成功包](https://github.com/hey-simongrove/officialbench/actions/runs/50507057263) 和 [蓝绿切换](https://github.com/hey-simongrove/officialbench/actions/runs/50507441053) 均已通过验收。首次跨版本测试中，Nginx 配置检查拒绝过长的版本映射，旧槽继续服务。已将 map_hash_bucket_size 设置为 128，并等待重载后新版本头生效。[回滚演练](https://github.com/hey-simongrove/officialbench/actions/runs/50507763993)验证了免构建切回。切换和回滚期间每轮请求首页、旧版 JS、快照及降级模型接口，共 48 轮。生产库初始无测评数据，空快照不代表有可用榜单。不要将测试库或本地开发库自动同步至生产环境。
+
+SSH 建立连接前超时允许重试连接。若传输后失联，先检查版本头和活动槽，再决定是否重发。rollback 会在两版之间切换，不应盲目重试。

@@ -45,7 +45,7 @@ jobs:
           printf '%s\n' "$KEY" >key
           printf '%s\n' "$KNOWN" >known_hosts
           unset KEY KNOWN
-          remote=(ssh -i key -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts -o HostKeyAlias=ob-vps-2248396 ob-deploy@"$HOST")
+          remote=(ssh -i key -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 -o ServerAliveInterval=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts -o HostKeyAlias=ob-vps-2248396 ob-deploy@"$HOST")
           if [[ "$OP" == deploy ]]; then
             test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
             echo "$DIGEST  web.tar.gz" | sha256sum -c -
