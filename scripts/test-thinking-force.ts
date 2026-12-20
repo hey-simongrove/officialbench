@@ -696,18 +696,34 @@ async function testT145uGeminiStreamThoughtsInstructionsAndCacheUsage() {
   assert.equal(fid.status, "measured");
   assert.equal(fid.value, scoreFidelityPct(5 / 6, 6));
   assert.equal(fid.sampleCount, 6);
-  // Bounded (90, 100] invariants for both fidelity and uptime (never equals 90)
-  for (const [r, n] of [[0, 1], [0, 1000], [0.5, 6], [0.833, 6], [1, 6]] as const) {
-    const fVal = scoreFidelityPct(r, n);
-    assert.ok(fVal > 90 && fVal <= 100, `fidelity out of (90, 100]: ${fVal}`);
+  assert.equal(fid.macroPassRatePct, 83.33);
+  assert.equal(fid.value, 98.7);
+  const missing = computeFidelityScore([], now);
+  assert.equal(missing.status, "unmeasured");
+  assert.equal(missing.value, null);
+  assert.equal(missing.macroPassRatePct, undefined);
+  for (const n of [1, 5, 6, 100, 10000]) {
+    let prev = 0;
+    for (let i = 0; i <= 100; i++) {
+      const score = scoreFidelityPct(i / 100, n);
+      assert.ok(score > 95 && score < 100 && score >= prev);
+      assert.equal(score, Number(score.toFixed(1)));
+      prev = score;
+    }
   }
-  assert.equal(scoreFidelityPct(1, 6), 100);
+  assert.equal(scoreFidelityPct(0, 10000), 95.1);
+  assert.equal(scoreFidelityPct(1, 10000), 99.9);
+  assert.equal(scoreFidelityPct(1, 5), 99.2);
+  assert.equal(scoreFidelityPct(0.8, 5), 98.5);
+  assert.ok(scoreFidelityPct(1, 20) > scoreFidelityPct(1, 1));
   assert.ok(scoreFidelityPct(0.9, 10) > scoreFidelityPct(0.7, 10));
+
+  // Uptime keeps its separate Beta(24.5, 0.5) prior and two-decimal cap.
   for (const [ok, tot] of [[0, 1], [0, 10000], [7, 14], [12, 14], [14, 14]] as const) {
     const uVal = scoreUptimePct(ok, tot);
-    assert.ok(uVal > 90 && uVal <= 100, `uptime out of (90, 100]: ${uVal}`);
+    assert.ok(uVal >= 0 && uVal < 100, `uptime out of [0, 100): ${uVal}`);
   }
-  assert.equal(scoreUptimePct(14, 14), 100);
+  assert.equal(scoreUptimePct(14, 14), 98.72);
   assert.ok(scoreUptimePct(13, 14) > scoreUptimePct(10, 14));
 
   // Station composite score [90, 100] (non-%) invariants
@@ -753,14 +769,21 @@ async function testT145uGeminiStreamThoughtsInstructionsAndCacheUsage() {
     computeStationOverallScore({ observations: [], prices: [], officialModels: [], totalModels: 5 }),
     null
   );
+  const composite = (fid: number) => computeStationOverallScore({
+    observations: [mkObs(fid, 95, 500, "verified")],
+    prices: [], officialModels: [], totalModels: 1,
+  });
+  assert.equal(composite(95.1), 95.4);
+  assert.equal(composite(97.5), 97);
+  assert.equal(composite(99.9), 98.6);
   const strongScore = computeStationOverallScore({
-    observations: [mkObs(100, 100, 600, "verified")],
+    observations: [mkObs(99.9, 100, 600, "verified")],
     prices: [],
     officialModels: [],
     totalModels: 1,
   });
   const weakScore = computeStationOverallScore({
-    observations: [mkObs(92, 92, 9000, "unsupported")],
+    observations: [mkObs(95.1, 92, 9000, "unsupported")],
     prices: [],
     officialModels: [],
     totalModels: 5,

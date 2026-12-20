@@ -262,7 +262,7 @@ export const es: Dictionary = {
     groupBrowseStations: "Explorar",
     groupStationOwners: "Operadores",
     rankFidelity: "Fidelidad",
-    rankFidelityDesc: "Paridad calibrada frente a API oficial",
+    rankFidelityDesc: "Puntuación calibrada de 30 días",
     rankTtft: "Latencia TTFT",
     rankTtftDesc: "Comparativa P50 al primer token",
     rankUptime: "Disponibilidad",
@@ -388,8 +388,7 @@ export const es: Dictionary = {
       "Las fuentes públicas aún no reportan TTFT P50 oficial para este modelo",
     noStationsForModel: "Aún no hay relays publicados para {model}",
     currentSelectedTag: "· Seleccionado",
-    fidelityTitle:
-      "Fidelidad bayesiana en 30d sobre 6 sondas objetivas (n={count}, prior Beta(19.4, 0.6))",
+    fidelityTitle: "Acierto medio por escenario {rate}% · n={count}",
     uptimeTitle:
       "Disponibilidad bayesiana sobre sondas programadas (n={count}, prior Beta(24.5, 0.5))",
   },
@@ -535,14 +534,13 @@ export const es: Dictionary = {
       "Verificación de protocolos nativos, herramientas, caché y Usage reportado.",
     step2Label: "Registro verificable · Consumo",
     step2Link: "Ver matriz de protocolos",
-    step3Title: "Fidelidad frente a la API oficial",
-    step3Summary:
-      "Comparación determinista calibrada a 100 contra la API oficial para detectar degradación.",
-    step3Label: "Registro verificable · Prueba ciega",
+    step3Title: "Verificar la fidelidad",
+    step3Summary: "Promediamos las tasas de acierto de los últimos 30 días y ajustamos el resultado según el tamaño de la muestra.",
+    step3Label: "Registros de pruebas por escenario",
     step3OfficialMeta: "API Oficial · Base de calibración",
     step3OfficialBody:
       "Consulta precios oficiales, contexto y fiabilidad del proveedor",
-    step3LinkSample: "Inspeccionar muestra",
+    step3LinkSample: "Ver muestras",
     step3LinkOfficial: "Ver archivo oficial",
     stepWaitingTrace: "Esperando trazas publicadas",
     stepNoTrace:
@@ -902,7 +900,7 @@ export const es: Dictionary = {
     switchModelLabel: "Modelo:",
     controlGroup: "Control: API Oficial ({model})",
     cardFidelity: "Fidelidad",
-    cardFidelitySub: "Pendiente de prueba ciega oficial",
+    cardFidelitySub: "Sin muestras válidas",
     cardTtft: "TTFT P50",
     cardTtftOfficial: " · Oficial {ms}ms",
     cardTpsJitter: "TPS / Jitter",
@@ -1118,8 +1116,8 @@ export const es: Dictionary = {
       },
       {
         name: "Puntuación de Fidelidad (30d · 6 Escenarios)",
-        formula: "Fidelity = (r × n + 19.4) / (n + 20) × 100%",
-        desc: "Media macro en code, reasoning, instructions, structured, tools y thinking con prior Beta(19.4, 0.6). Los relays quedan estrictamente < 100.0%; timeouts y 429 nunca penalizan fidelidad.",
+        formula: "Fidelity = [95.1 + 4.8 × (r × n + 1) / (n + 2)]%",
+        desc: "r es la media de las tasas de acierto en los escenarios evaluados en 30 días (código, razonamiento, instrucciones, salida estructurada, herramientas y pensamiento). n cuenta las tareas válidas. Se añade un acierto y un fallo para suavizar la puntuación, de 95.1% a 99.9% con un decimal. Se excluyen tiempos de espera, límites de frecuencia y errores del proveedor. Sin muestras no se puntúa.",
       },
       {
         name: "Decaimiento de Latencia (TTFT P50)",
@@ -1274,8 +1272,7 @@ export const es: Dictionary = {
   },
   rankings: {
     fidelityTitle: "Ranking de Fidelidad",
-    fidelitySubtitle:
-      "Calibrado frente a API Oficial (100), comparando paridad de salida y capacidades verificadas.",
+    fidelitySubtitle: "La fidelidad es una puntuación calibrada del 95.1% al 99.9%. La referencia oficial es 100.",
     ttftTitle: "Ranking de Latencia TTFT",
     ttftSubtitle:
       "Ordenado por TTFT P50 de 7 días (más rápido primero), con P95 y tendencia frente a API oficial.",

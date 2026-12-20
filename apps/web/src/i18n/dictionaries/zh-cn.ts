@@ -257,7 +257,7 @@ export const zhCn = {
     groupBrowseStations: "浏览",
     groupStationOwners: "站长",
     rankFidelity: "保真度榜",
-    rankFidelityDesc: "与官方直连一致度校准",
+    rankFidelityDesc: "近 30 天场景校准分",
     rankTtft: "首字延迟",
     rankTtftDesc: "P50 首字响应耗时对比",
     rankUptime: "可用率",
@@ -379,8 +379,7 @@ export const zhCn = {
     officialNoTtftTitle: "公开数据源暂未提供该模型一手端点的首字 P50",
     noStationsForModel: "{model} 暂无已发布实测中转站",
     currentSelectedTag: "· 当前选站",
-    fidelityTitle:
-      "近 30 天 6 项客观探针贝叶斯收缩分（n={count}，先验 Beta(19.4, 0.6)）",
+    fidelityTitle: "场景平均通过率 {rate}% · n={count}",
     uptimeTitle: "定时连通样本贝叶斯收缩分（n={count}，先验 Beta(24.5, 0.5)）",
   },
   leaderboard: {
@@ -518,12 +517,12 @@ export const zhCn = {
       "回归验证原生协议、工具调用与缓存，并对照接口上报 Usage 计量。",
     step2Label: "可核对记录 · 计量对账",
     step2Link: "查看协议与计费矩阵",
-    step3Title: "对照官方做保真盲测",
-    step3Summary: "与官方直连同题对照，以官方校准基准 100 识别疑似降级。",
-    step3Label: "可核对记录 · 盲测复核",
+    step3Title: "验证模型保真度",
+    step3Summary: "汇总近 30 天各场景的通过率，按样本量平滑后计算保真度。",
+    step3Label: "可核对记录 · 场景判定",
     step3OfficialMeta: "官方直连 · 校准基准参照",
     step3OfficialBody: "查看旗舰模型官方标价、上下文规格与厂商状态观测",
-    step3LinkSample: "核对盲测采样档案",
+    step3LinkSample: "查看探针样本",
     step3LinkOfficial: "查看官方直连基准档案",
     stepWaitingTrace: "等待已发布实测轨迹",
     stepNoTrace: "当前快照暂无该维度已发布实测记录",
@@ -869,7 +868,7 @@ export const zhCn = {
     switchModelLabel: "切换被测模型:",
     controlGroup: "对照组: 官方直连 ({model})",
     cardFidelity: "保真度得分",
-    cardFidelitySub: "待官方直连盲测对照",
+    cardFidelitySub: "暂无有效保真样本",
     cardTtft: "首字 P50",
     cardTtftOfficial: " · 官方直连 {ms}ms",
     cardTpsJitter: "吞吐 / 抖动",
@@ -1075,8 +1074,8 @@ export const zhCn = {
       },
       {
         name: "模型保真度评分（近 30 天 6 场景）",
-        formula: "Fidelity = (r × n + 19.4) / (n + 20) × 100%",
-        desc: "基于 code / reasoning / instructions / structured / tools / thinking 宏平均通过率与 Beta(19.4, 0.6) 保守先验；中转站严格 < 100.0%，网络超时与 429 不污染保真分。",
+        formula: "Fidelity = [95.1 + 4.8 × (r × n + 1) / (n + 2)]%",
+        desc: "r 为近 30 天代码、推理、指令、结构化输出、工具和思考中有判定的场景平均通过率，n 为有效任务数。加入一次通过、一次失败作平滑。校准分保留一位小数，范围为 95.1%–99.9%。超时、限流和上游故障不计入，无样本不评分。",
       },
       {
         name: "首字延迟归一化衰减（TTFT P50）",
@@ -1214,8 +1213,7 @@ export const zhCn = {
   },
   rankings: {
     fidelityTitle: "保真度榜",
-    fidelitySubtitle:
-      "以官方直连 100 为基准，横向对比各中转站输出一致度与协议特性核验情况。",
+    fidelitySubtitle: "中转站保真度是 95.1%–99.9% 的校准分。官方直连以 100 为参照。",
     ttftTitle: "首字延迟榜",
     ttftSubtitle:
       "按近 7 天 P50 首字耗时（TTFT）升序排列，结合 P95 尾延迟与趋势对照官方直连。",

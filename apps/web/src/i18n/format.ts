@@ -34,6 +34,16 @@ export function formatMetricStatusL(
   return dict.status.metric[metric.status] ?? dict.common.unmeasured;
 }
 
+export function formatFidelityDetailL(obs: Observation, dict: Dictionary): string | undefined {
+  const metric = obs.fidelityScore;
+  if (!metric?.sampleCount) return undefined;
+  if (metric.macroPassRatePct == null) return `n=${metric.sampleCount}`;
+  return fmt(dict.scatter.fidelityTitle, {
+    rate: metric.macroPassRatePct,
+    count: metric.sampleCount,
+  });
+}
+
 /** Failed scheduled requests must not look like an untested mapping. */
 export function formatMissingProbeL(
   obs: Observation,

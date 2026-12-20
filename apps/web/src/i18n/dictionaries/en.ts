@@ -263,7 +263,7 @@ export const en: Dictionary = {
     groupBrowseStations: "Browse",
     groupStationOwners: "Operators",
     rankFidelity: "Fidelity",
-    rankFidelityDesc: "Calibrated parity vs. Official Direct",
+    rankFidelityDesc: "30-day calibrated score",
     rankTtft: "TTFT Latency",
     rankTtftDesc: "P50 time to first token comparison",
     rankUptime: "Uptime",
@@ -388,8 +388,7 @@ export const en: Dictionary = {
       "Public sources have no first-party TTFT P50 for this model yet",
     noStationsForModel: "No published relay data for {model} yet",
     currentSelectedTag: "· Selected",
-    fidelityTitle:
-      "30-day Beta-Binomial fidelity score across 6 objective probes (n={count}, prior Beta(19.4, 0.6))",
+    fidelityTitle: "Mean scenario pass rate {rate}% · n={count}",
     uptimeTitle:
       "Beta-Binomial availability score from scheduled probes (n={count}, prior Beta(24.5, 0.5))",
   },
@@ -538,14 +537,13 @@ export const en: Dictionary = {
       "Regression checks on native protocols, tool calling, caching, and reported Usage tokens.",
     step2Label: "Verifiable Trace · Usage Audit",
     step2Link: "View Protocol Matrix",
-    step3Title: "Fidelity vs. Official",
-    step3Summary:
-      "Side-by-side deterministic checks calibrated to Official Direct (100) to flag degradation.",
-    step3Label: "Verifiable Trace · Blind Check",
+    step3Title: "Check model fidelity",
+    step3Summary: "We average scenario pass rates over 30 days and smooth the result by sample size.",
+    step3Label: "Probe records · Scenario checks",
     step3OfficialMeta: "Official Direct · Calibration Baseline",
     step3OfficialBody:
       "Inspect official model pricing, context specs, and vendor reliability",
-    step3LinkSample: "Inspect Sample Record",
+    step3LinkSample: "View probe samples",
     step3LinkOfficial: "Inspect Official Baseline",
     stepWaitingTrace: "Awaiting published probe traces",
     stepNoTrace:
@@ -903,7 +901,7 @@ export const en: Dictionary = {
     switchModelLabel: "Model:",
     controlGroup: "Control: Official Direct ({model})",
     cardFidelity: "Fidelity Score",
-    cardFidelitySub: "Pending blind official comparison",
+    cardFidelitySub: "No valid fidelity samples",
     cardTtft: "TTFT P50",
     cardTtftOfficial: " · Official {ms}ms",
     cardTpsJitter: "TPS / Jitter",
@@ -1117,8 +1115,8 @@ export const en: Dictionary = {
       },
       {
         name: "Model Fidelity Score (30d · 6 Scenarios)",
-        formula: "Fidelity = (r × n + 19.4) / (n + 20) × 100%",
-        desc: "Macro-averaged pass rate across code, reasoning, instructions, structured, tools, and thinking with prior Beta(19.4, 0.6). Relays stay strictly < 100.0%; timeouts and 429s never penalize fidelity.",
+        formula: "Fidelity = [95.1 + 4.8 × (r × n + 1) / (n + 2)]%",
+        desc: "r is the mean pass rate across evaluated scenarios over 30 days (code, reasoning, instructions, structured output, tools and thinking). n counts valid tasks. Smoothing adds one pass and one failure. Scores range from 95.1% to 99.9%, rounded to one decimal. Timeouts, rate limits and upstream errors are excluded. No samples means no score.",
       },
       {
         name: "TTFT Latency Decay (P50)",
@@ -1273,8 +1271,7 @@ export const en: Dictionary = {
   },
   rankings: {
     fidelityTitle: "Fidelity Ranking",
-    fidelitySubtitle:
-      "Calibrated against Official Direct (100), comparing output parity and verified protocol capabilities across relays.",
+    fidelitySubtitle: "Relay fidelity is a calibrated score from 95.1% to 99.9%. The official reference is 100.",
     ttftTitle: "TTFT Latency Ranking",
     ttftSubtitle:
       "Ranked by 7-day P50 time to first token (fastest first), with P95 tail latency and trend sparklines vs. official.",

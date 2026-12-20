@@ -46,6 +46,7 @@ jobs:
           pnpm --filter @ob/worker typecheck
           pnpm exec tsx scripts/test-degradation.ts
           pnpm exec tsx scripts/test-status.ts
+          pnpm exec tsx scripts/test-thinking-force.ts
           pnpm build:op
           pnpm --filter @ob/op typecheck
       - id: pack

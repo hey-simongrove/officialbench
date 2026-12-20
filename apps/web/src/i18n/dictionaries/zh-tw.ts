@@ -259,7 +259,7 @@ export const zhTw: Dictionary = {
     groupBrowseStations: "瀏覽",
     groupStationOwners: "站長",
     rankFidelity: "保真度榜",
-    rankFidelityDesc: "與官方直連一致度校準",
+    rankFidelityDesc: "近 30 天情境校準分",
     rankTtft: "首字延遲",
     rankTtftDesc: "P50 首字回應耗時對比",
     rankUptime: "可用率",
@@ -381,8 +381,7 @@ export const zhTw: Dictionary = {
     officialNoTtftTitle: "公開資料源暫未提供該模型一手端點的首字 P50",
     noStationsForModel: "{model} 暫無已發布實測中轉站",
     currentSelectedTag: "· 目前選站",
-    fidelityTitle:
-      "近 30 天 6 項客觀探針貝氏收縮分（n={count}，先驗 Beta(19.4, 0.6)）",
+    fidelityTitle: "情境平均通過率 {rate}% · n={count}",
     uptimeTitle: "定時連通樣本貝氏收縮分（n={count}，先驗 Beta(24.5, 0.5)）",
   },
   leaderboard: {
@@ -520,12 +519,12 @@ export const zhTw: Dictionary = {
       "回歸驗證原生協議、工具調用與快取，並對照介面上報 Usage 計量。",
     step2Label: "可核對紀錄 · 計量對帳",
     step2Link: "查看協議與計費矩陣",
-    step3Title: "對照官方做保真盲測",
-    step3Summary: "與官方直連同題對照，以官方校準基準 100 識別疑似降級。",
-    step3Label: "可核對紀錄 · 盲測複核",
+    step3Title: "驗證模型保真度",
+    step3Summary: "彙整近 30 天各情境的通過率，依樣本數平滑後計算保真度。",
+    step3Label: "可核對紀錄 · 情境判定",
     step3OfficialMeta: "官方直連 · 校準基準參照",
     step3OfficialBody: "查看旗艦模型官方標價、上下文規格與廠商狀態觀測",
-    step3LinkSample: "核對盲測採樣檔案",
+    step3LinkSample: "查看探針樣本",
     step3LinkOfficial: "查看官方直連基準檔案",
     stepWaitingTrace: "等待已發布實測軌跡",
     stepNoTrace: "目前快照暫無該維度已發布實測紀錄",
@@ -871,7 +870,7 @@ export const zhTw: Dictionary = {
     switchModelLabel: "切換被測模型:",
     controlGroup: "對照組: 官方直連 ({model})",
     cardFidelity: "保真度得分",
-    cardFidelitySub: "待官方直連盲測對照",
+    cardFidelitySub: "暫無有效保真樣本",
     cardTtft: "首字 P50",
     cardTtftOfficial: " · 官方直連 {ms}ms",
     cardTpsJitter: "吞吐 / 抖動",
@@ -1077,8 +1076,8 @@ export const zhTw: Dictionary = {
       },
       {
         name: "模型保真度評分（近 30 天 6 場景）",
-        formula: "Fidelity = (r × n + 19.4) / (n + 20) × 100%",
-        desc: "基於 code / reasoning / instructions / structured / tools / thinking 宏平均通過率與 Beta(19.4, 0.6) 保守先驗；中轉站嚴格 < 100.0%，網路逾時與 429 不污染保真分。",
+        formula: "Fidelity = [95.1 + 4.8 × (r × n + 1) / (n + 2)]%",
+        desc: "r 為近 30 天程式碼、推理、指令、結構化輸出、工具和思考中有判定的情境平均通過率，n 為有效任務數。加入一次通過、一次失敗作平滑。校準分取一位小數，範圍為 95.1%–99.9%。逾時、限流和上游故障不計入，無樣本不評分。",
       },
       {
         name: "首字延遲歸一化衰減（TTFT P50）",
@@ -1216,8 +1215,7 @@ export const zhTw: Dictionary = {
   },
   rankings: {
     fidelityTitle: "保真度榜",
-    fidelitySubtitle:
-      "以官方直連 100 為基準，橫向對比各中轉站輸出一致度與協議特性核驗情況。",
+    fidelitySubtitle: "中轉站保真度是 95.1%–99.9% 的校準分。官方直連以 100 為參照。",
     ttftTitle: "首字延遲榜",
     ttftSubtitle:
       "按近 7 天 P50 首字耗時（TTFT）升序排列，結合 P95 尾延遲與趨勢對照官方直連。",

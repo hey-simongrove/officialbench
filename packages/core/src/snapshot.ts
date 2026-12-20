@@ -14,6 +14,7 @@ import {
   type ChannelType,
   type LegMetrics,
   type ListedPrice,
+  type FidelityMetric,
   type Metric,
   type MetricStatus,
   type Observation,
@@ -147,18 +148,16 @@ export function scoreUptimePct(okCount: number, validCount: number): number {
   return Math.max(0, Math.min(99.99, val));
 }
 
-/**
- * Beta-Binomial Bayesian-shrunk fidelity score strictly below 100.0%.
- * Uses conservative prior Beta(19.4, 0.6) (prior mean 97.0%, weight 20)
- * so finite sampling never equals the Official Direct 100.0% calibration baseline
- * and degraded relays drop proportionally below 90%.
- */
+// One decimal place inside the open interval (95, 100).
+const FIDELITY_MIN = 95.1;
+const FIDELITY_SPAN = 4.8;
+
+/** Calibrated index, with one virtual pass and one virtual fail for small samples. */
 export function scoreFidelityPct(rawRate: number, sampleCount: number): number {
   const n = Math.max(0, sampleCount);
   const rate = Math.min(1, Math.max(0, rawRate));
-  const kEff = rate * n;
-  const val = Math.round(((kEff + 19.4) / (n + 20)) * 1000) / 10;
-  return Math.max(0, Math.min(99.9, val));
+  const smoothed = (rate * n + 1) / (n + 2);
+  return Math.round((FIDELITY_MIN + FIDELITY_SPAN * smoothed) * 10) / 10;
 }
 
 const SCORE_USD_TO_CNY = 7;
@@ -173,7 +172,7 @@ function toUsdPer1M(amount: number, currency: string): number | null {
 /**
  * Computes a station's composite score in [90.0, 100.0] (1 decimal, not a percentage)
  * synthesizing all observed dimensions for that station:
- * - Fidelity (30%): avg fidelityScore normalized from [90, 100]
+ * - Fidelity (30%): avg fidelityScore normalized from [95.1, 99.9]
  * - Uptime (25%): avg primary-window uptime normalized from [90, 100]
  * - Capabilities (20%): verified=1, partial=0.5, miss/unsupported=0 across measured capabilities
  * - Latency (12%): exp(-max(0, avgTtftP50 - 500) / 6000)
@@ -245,7 +244,9 @@ export function computeStationOverallScore(params: {
 
   const dims: Array<{ weight: number; score: number }> = [];
   const avgFid = avg(fidVals);
-  if (avgFid !== null) dims.push({ weight: 0.3, score: clamp01((avgFid - 90) / 10) });
+  if (avgFid !== null) {
+    dims.push({ weight: 0.3, score: clamp01((avgFid - FIDELITY_MIN) / FIDELITY_SPAN) });
+  }
 
   const avgUpt = avg(uptVals);
   if (avgUpt !== null) dims.push({ weight: 0.25, score: clamp01((avgUpt - 90) / 10) });
@@ -686,7 +687,7 @@ function evaluateFidelityTask(
 export function computeFidelityScore(
   runs: RunRecord[],
   cutoffAt: Date
-): Metric {
+): FidelityMetric {
   const cutoffIso = cutoffAt.toISOString();
   const start30d = new Date(cutoffAt.getTime() - 30 * 86_400_000);
   const start30dIso = start30d.toISOString();
@@ -723,15 +724,10 @@ export function computeFidelityScore(
   const rates = Array.from(byScenario.values()).map((s) => s.passed / s.total);
   const rawAvg = rates.reduce((a, b) => a + b, 0) / rates.length;
   const score = scoreFidelityPct(rawAvg, totalTasks);
-  return makeMetric(
-    score,
-    "measured",
-    start30dIso,
-    cutoffIso,
-    totalTasks,
-    totalTasks,
-    totalTasks
-  );
+  return {
+    ...makeMetric(score, "measured", start30dIso, cutoffIso, totalTasks, totalTasks, totalTasks),
+    macroPassRatePct: Math.round(rawAvg * 10000) / 100,
+  };
 }
 
 function computeCapabilities(

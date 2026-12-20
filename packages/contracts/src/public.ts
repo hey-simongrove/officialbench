@@ -355,11 +355,16 @@ export interface LatencyRankEligible {
   p95: boolean;
 }
 
+export interface FidelityMetric extends Metric {
+  /** Equal-weight mean pass rate of judged scenarios, before calibration. */
+  macroPassRatePct?: number;
+}
+
 export interface Observation {
   stationSlug: string;
   modelId: string;
   relay: LegMetrics;
-  fidelityScore?: Metric;
+  fidelityScore?: FidelityMetric;
   latencyRankEligible: LatencyRankEligible;
   capabilities: Capability[];
   recentTraces: Trace[];

@@ -20,6 +20,7 @@ import { OfficialOverviewCard } from "@/components/official/official-overview-ca
 import { LocaleLink, useI18n } from "@/components/i18n/i18n-provider";
 import { fmt } from "@/i18n";
 import {
+  formatFidelityDetailL,
   formatMissingProbeL,
   formatChannelLabelL,
   formatMetricStatusL,
@@ -768,18 +769,11 @@ export function ModelScatterCompare({
                           <td
                             className={cn(
                               "py-3 px-2 text-right font-mono tabular-nums whitespace-nowrap",
-                              row.fidelityScore !== null &&
-                                row.fidelityScore < 80
+                              (row.obs.fidelityScore?.macroPassRatePct ?? 100) < 80
                                 ? "text-amber-600 dark:text-amber-400 font-semibold"
                                 : "text-foreground"
                             )}
-                            title={
-                              row.obs.fidelityScore?.sampleCount
-                                ? fmt(t.fidelityTitle, {
-                                    count: row.obs.fidelityScore.sampleCount,
-                                  })
-                                : undefined
-                            }
+                            title={formatFidelityDetailL(row.obs, dict)}
                           >
                             {row.fidelityScore !== null ? (
                               `${row.fidelityScore.toFixed(1)}%`
@@ -831,7 +825,7 @@ export function ModelScatterCompare({
             </div>
           </div>
         </div>
-        <p className="text-xs leading-relaxed text-muted-foreground">{t.latencyNote}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{t.latencyNote} {dict.rankings.fidelitySubtitle}</p>
         <OfficialOverviewCard
           modelId={selectedModel}
           modelName={modelMeta.name}

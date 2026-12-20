@@ -259,7 +259,7 @@ export const ja: Dictionary = {
     groupBrowseStations: "閲覧",
     groupStationOwners: "運営者",
     rankFidelity: "忠実度ランク",
-    rankFidelityDesc: "公式直結との一致度スコア",
+    rankFidelityDesc: "直近30日間の補正スコア",
     rankTtft: "初回トークン遅延",
     rankTtftDesc: "P50 TTFT 応答速度の比較",
     rankUptime: "稼働率",
@@ -382,8 +382,7 @@ export const ja: Dictionary = {
       "公開データソースに当該モデルの公式TTFT P50がまだありません",
     noStationsForModel: "{model} の公開実測データはまだありません",
     currentSelectedTag: "· 選択中",
-    fidelityTitle:
-      "直近30日・6項目の客観プローブ ベイズ収縮スコア（n={count}、事前分布 Beta(19.4, 0.6)）",
+    fidelityTitle: "項目別の平均合格率 {rate}% · n={count}",
     uptimeTitle:
       "定時接続サンプルのベイズ収縮稼働率（n={count}、事前分布 Beta(24.5, 0.5)）",
   },
@@ -524,13 +523,13 @@ export const ja: Dictionary = {
       "ネイティブAPI・ツール呼出・キャッシュと応答Usageトークンを回帰検証。",
     step2Label: "検証可能ログ · Usage照合",
     step2Link: "プロトコルマトリクスを見る",
-    step3Title: "公式直結との忠実度比較",
-    step3Summary: "公式直結を100として同一設問で比較し、品質低下の疑いを検知。",
-    step3Label: "検証可能ログ · ブラインド比較",
+    step3Title: "モデルの忠実度を検証",
+    step3Summary: "直近30日間の項目別合格率を平均し、サンプル数に応じて平滑化します。",
+    step3Label: "検証記録 · 項目別判定",
     step3OfficialMeta: "公式直結 · 校正基準",
     step3OfficialBody:
       "主要モデルの公式単価・コンテキスト長・ベンダー稼働状況を確認",
-    step3LinkSample: "実測サンプルを確認",
+    step3LinkSample: "検証サンプルを見る",
     step3LinkOfficial: "公式基準アーカイブを見る",
     stepWaitingTrace: "公開トレースを待機中",
     stepNoTrace: "現在のスナップショットにこの区分のトレースはありません",
@@ -879,7 +878,7 @@ export const ja: Dictionary = {
     switchModelLabel: "モデル切替:",
     controlGroup: "対照基準: 公式直結 ({model})",
     cardFidelity: "忠実度スコア",
-    cardFidelitySub: "公式ブラインド比較待ち",
+    cardFidelitySub: "有効なサンプルなし",
     cardTtft: "TTFT P50",
     cardTtftOfficial: " · 公式 {ms}ms",
     cardTpsJitter: "TPS / 揺らぎ",
@@ -1091,8 +1090,8 @@ export const ja: Dictionary = {
       },
       {
         name: "モデル忠実度スコア（直近 30 日・6 シナリオ）",
-        formula: "Fidelity = (r × n + 19.4) / (n + 20) × 100%",
-        desc: "code / reasoning / instructions / structured / tools / thinking のマクロ平均通過率に Beta(19.4, 0.6) を適用。中継サイトは厳密に 100.0% 未満となり、タイムアウトや 429 は除外されます。",
+        formula: "Fidelity = [95.1 + 4.8 × (r × n + 1) / (n + 2)]%",
+        desc: "r は直近30日間のコード、推論、指示、構造化出力、ツール、思考のうち判定できた項目の平均合格率、n は有効タスク数です。合格と不合格を1件ずつ加えて平滑化し、95.1%～99.9% に換算して小数第1位に丸めます。タイムアウト、レート制限、上流障害は除外し、サンプルがない場合は採点しません。",
       },
       {
         name: "TTFT 遅延減衰スコア（P50）",
@@ -1238,8 +1237,7 @@ export const ja: Dictionary = {
   },
   rankings: {
     fidelityTitle: "忠実度ランキング",
-    fidelitySubtitle:
-      "公式直結（100）を基準に、各中継サイトの出力一致度とプロトコル機能検証を比較します。",
+    fidelitySubtitle: "中継の忠実度は 95.1%～99.9% の補正スコアです。公式直結の基準は 100 です。",
     ttftTitle: "初回トークン遅延ランキング",
     ttftSubtitle:
       "直近7日間の P50 TTFT が速い順に整列。P95 遅延や推移スパークラインも併記しています。",

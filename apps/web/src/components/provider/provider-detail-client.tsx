@@ -67,6 +67,7 @@ import { StationGlyph } from "@/components/brand/station-marks";
 import { LocaleLink, useI18n } from "@/components/i18n/i18n-provider";
 import { fmt } from "@/i18n";
 import {
+  formatFidelityDetailL,
   formatMissingProbeL,
   formatCapabilityNameL,
   formatCapabilityShortL,
@@ -288,9 +289,7 @@ export function ProviderDetailClient({
         label: t.cardFidelity,
         icon: <ShieldCheck className="h-3.5 w-3.5 text-indigo-500" />,
         value: fidelityScore !== null ? `${fidelityScore.toFixed(1)}%` : formatMissingProbeL(activeObs, "fidelity", dict),
-        sub: activeObs?.fidelityScore?.sampleCount
-          ? `n=${activeObs.fidelityScore.sampleCount}`
-          : t.cardFidelitySub,
+        sub: formatFidelityDetailL(activeObs, dict) ?? t.cardFidelitySub,
       });
     }
 

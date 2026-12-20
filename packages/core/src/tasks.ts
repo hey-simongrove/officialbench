@@ -47,7 +47,7 @@ import {
 } from "./db";
 import { ApiError } from "./validation";
 
-export const CURRENT_METHOD_VERSION = "v2-relay-public-official";
+export const CURRENT_METHOD_VERSION = "v3-relay-fidelity";
 export const DEFAULT_LEASE_SECONDS = 120;
 export const DEFAULT_MAX_CONCURRENT_PER_STATION = 2;
 

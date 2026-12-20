@@ -43,6 +43,7 @@ import { CurrencyInlineToggle } from "@/components/layout/currency-inline-toggle
 import { LocaleLink, useI18n } from "@/components/i18n/i18n-provider";
 import { fmt, type Dictionary } from "@/i18n";
 import {
+  formatFidelityDetailL,
   formatMissingProbeL,
   formatCapabilityStatusL,
   formatChannelLabelL,
@@ -804,18 +805,11 @@ export function LeaderboardWorkbench({
                           <td
                             className={cn(
                               "py-3 px-3 text-right font-mono tabular-nums whitespace-nowrap",
-                              row.fidelityScore !== null &&
-                                row.fidelityScore < 80
+                              (row.obs.fidelityScore?.macroPassRatePct ?? 100) < 80
                                 ? "text-amber-600 dark:text-amber-400 font-semibold"
                                 : "text-foreground"
                             )}
-                            title={
-                              row.obs.fidelityScore?.sampleCount
-                                ? fmt(dict.scatter.fidelityTitle, {
-                                    count: row.obs.fidelityScore.sampleCount,
-                                  })
-                                : undefined
-                            }
+                            title={formatFidelityDetailL(row.obs, dict)}
                           >
                             {row.fidelityScore !== null ? (
                               `${row.fidelityScore.toFixed(1)}%`

@@ -39,6 +39,7 @@ import { UptimeBar } from "@/components/charts/uptime-bar";
 import { LocaleLink, useI18n } from "@/components/i18n/i18n-provider";
 import { fmt } from "@/i18n";
 import {
+  formatFidelityDetailL,
   formatMissingProbeL,
   formatCapabilityStatusL,
   formatChannelLabelL,
@@ -181,9 +182,14 @@ export function RankingPageClient({ metric }: { metric: RankingMetric }) {
           <div className="space-y-1">
             <div className="font-mono text-base font-bold tabular-nums text-foreground">
               {row.fidelityScore !== null
-                ? row.fidelityScore.toFixed(1)
+                ? `${row.fidelityScore.toFixed(1)}%`
                 : formatMissingProbeL(row.obs, "fidelity", dict)}
             </div>
+            {row.fidelityScore !== null && (
+              <div className="text-xs text-muted-foreground">
+                {formatFidelityDetailL(row.obs, dict)}
+              </div>
+            )}
             {chips.length > 0 && (
               <div className="max-w-[260px] text-[11px] text-muted-foreground">
                 {chips.join(" · ")}
