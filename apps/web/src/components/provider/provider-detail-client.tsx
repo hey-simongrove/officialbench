@@ -67,6 +67,7 @@ import { StationGlyph } from "@/components/brand/station-marks";
 import { LocaleLink, useI18n } from "@/components/i18n/i18n-provider";
 import { fmt } from "@/i18n";
 import {
+  formatMissingProbeL,
   formatCapabilityNameL,
   formatCapabilityShortL,
   formatCapabilityStatusL,
@@ -281,24 +282,24 @@ export function ProviderDetailClient({
       sub: React.ReactNode;
     }> = [];
 
-    if (fidelityScore !== null) {
+    if (activeObs) {
       cards.push({
         id: "fidelity",
         label: t.cardFidelity,
         icon: <ShieldCheck className="h-3.5 w-3.5 text-indigo-500" />,
-        value: `${fidelityScore.toFixed(1)}%`,
+        value: fidelityScore !== null ? `${fidelityScore.toFixed(1)}%` : formatMissingProbeL(activeObs, "fidelity", dict),
         sub: activeObs?.fidelityScore?.sampleCount
           ? `n=${activeObs.fidelityScore.sampleCount}`
           : t.cardFidelitySub,
       });
     }
 
-    if (ttftP50 !== null) {
+    if (activeObs) {
       cards.push({
         id: "ttft",
         label: t.cardTtft,
         icon: <Clock className="h-3.5 w-3.5 text-indigo-500" />,
-        value: `${Math.round(ttftP50)}ms`,
+        value: ttftP50 !== null ? `${Math.round(ttftP50)}ms` : formatMissingProbeL(activeObs, "ttft", dict),
         sub: (
           <>
             P95 {ttftP95 !== null ? `${Math.round(ttftP95)}ms` : dict.common.unmeasured}
@@ -312,12 +313,12 @@ export function ProviderDetailClient({
       });
     }
 
-    if (tps !== null) {
+    if (activeObs && latestStream) {
       cards.push({
         id: "tps",
         label: t.cardTpsJitter,
         icon: <Activity className="h-3.5 w-3.5 text-indigo-500" />,
-        value: (
+        value: tps === null ? formatMissingProbeL(activeObs, "tps", dict) : (
           <>
             {tps.toFixed(1)}{" "}
             <span className="text-xs font-normal text-muted-foreground">
@@ -399,6 +400,7 @@ export function ProviderDetailClient({
     officialDisplay.ttftP50Ms,
     officialDisplay.blendedPriceText,
     tps,
+    latestStream,
     itlJitterMs,
     uptime30d,
     uptime7d,

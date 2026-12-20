@@ -542,6 +542,10 @@ async function syncOpenRouterEndpoints(
           warnings.push(`no_first_party_endpoint:${m.id}:${key}`);
           continue;
         }
+        // Anonymous endpoint requests can return HTTP 200 without performance data.
+        if (norm.metrics.ttftP50Ms == null || norm.metrics.tpsP50 == null) {
+          warnings.push(`missing_endpoint_performance:${m.id}`);
+        }
         const fields = Object.entries(norm.metrics)
           .filter(([, v]) => v !== null && v !== undefined)
           .map(([k]) => k);
@@ -557,40 +561,7 @@ async function syncOpenRouterEndpoints(
           const subjectKey = `model:${m.id}`;
           const endpointRaw = JSON.stringify({ endpoints: allEndpoints });
           await withTransaction(async (conn) => {
-            const mergedMetrics: Record<string, number | null | undefined> = {
-              ...norm.metrics,
-            };
-            const perfKeys = [
-              "ttftP50Ms",
-              "ttftP75Ms",
-              "ttftP90Ms",
-              "ttftP95Ms",
-              "ttftP99Ms",
-              "tpsP50",
-              "tpsP95",
-            ] as const;
-            if (perfKeys.some((k) => mergedMetrics[k] === null || mergedMetrics[k] === undefined)) {
-              const prevRows = await connRows<RowDataPacket & { metrics: unknown }>(
-                conn,
-                `SELECT metrics
-                 FROM external_official_snapshots
-                 WHERE subject_key = ? AND source = 'openrouter' AND window_label = 'endpoint_30m_1d'
-                 ORDER BY collected_at DESC
-                 LIMIT 1`,
-                [subjectKey]
-              );
-              const prev = parseJsonCol<Record<string, unknown>>(prevRows[0]?.metrics, {});
-              for (const k of perfKeys) {
-                if (
-                  (mergedMetrics[k] === null || mergedMetrics[k] === undefined) &&
-                  typeof prev[k] === "number" &&
-                  Number.isFinite(prev[k])
-                ) {
-                  mergedMetrics[k] = prev[k];
-                }
-              }
-            }
-
+            // Keep every percentile tied to its actual collection window.
             await connExec(
               conn,
               `INSERT INTO external_official_snapshots (
@@ -608,7 +579,7 @@ async function syncOpenRouterEndpoints(
                 key,
                 norm.upstreamProvider,
                 collectedMysql,
-                JSON.stringify(mergedMetrics),
+                JSON.stringify(norm.metrics),
                 endpointRaw,
               ]
             );

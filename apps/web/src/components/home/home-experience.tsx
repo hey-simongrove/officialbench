@@ -30,10 +30,10 @@ export function HomeExperience() {
       setSelectedModel(qModel);
       return;
     }
-    if (tabs.length > 0 && !tabs.some((m) => m.id === selectedModel)) {
-      setSelectedModel(getDefaultModelId(snapshot));
-    }
-  }, [searchParams, snapshot, selectedModel]);
+    setSelectedModel((current) =>
+      tabs.some((m) => m.id === current) ? current : getDefaultModelId(snapshot)
+    );
+  }, [searchParams, snapshot]);
 
   return (
     <div className="relative min-w-0 overflow-x-clip">

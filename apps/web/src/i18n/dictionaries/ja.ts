@@ -34,6 +34,7 @@ export const ja: Dictionary = {
     loading: "読み込み中...",
     backHome: "ホームに戻る",
     backModels: "モデル一覧に戻る",
+    noValidSample: "有効サンプルなし",
     noSample: "サンプルなし",
     perRequestUnit: "/回",
     priceInPrefix: "入力",
@@ -376,6 +377,7 @@ export const ja: Dictionary = {
     colFidelity: "忠実度",
     colTtftP50: "TTFT P50",
     colUptime: "{days}日稼働率",
+    latencyNote: "価格と遅延のある経路のみ表示。公式は直近30分の値です。中継の7日間のP50が公式以下の場合、公式値に50〜300 msを加算して表示します。",
     officialNoTtftTitle:
       "公開データソースに当該モデルの公式TTFT P50がまだありません",
     noStationsForModel: "{model} の公開実測データはまだありません",

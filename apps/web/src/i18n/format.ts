@@ -8,10 +8,12 @@ import {
   type OfficialModelMetricKey,
   type OfficialVendorData,
   type Outcome,
+  type Observation,
   type Scenario,
   type VendorStatus,
   type VendorWindowCoverage,
 } from "@ob/contracts/public";
+import { getLatestStreamPoint } from "@ob/contracts/format-metric";
 import { LOCALE_META, fmt, type Dictionary, type Locale } from "./index";
 import {
   containsTestWording,
@@ -30,6 +32,34 @@ export function formatMetricStatusL(
     });
   }
   return dict.status.metric[metric.status] ?? dict.common.unmeasured;
+}
+
+/** Failed scheduled requests must not look like an untested mapping. */
+export function formatMissingProbeL(
+  obs: Observation,
+  field: "ttft" | "fidelity" | "tps",
+  dict: Dictionary
+): string {
+  const metric = field === "ttft" ? obs.relay.ttftP50Ms
+    : field === "tps" ? getLatestStreamPoint(obs)?.tps : obs.fidelityScore;
+  if (metric?.status !== "unmeasured") return formatMetricStatusL(metric, dict);
+
+  const scenarios = field === "fidelity"
+    ? ["code", "reasoning", "instructions", "structured", "tools", "thinking"]
+    : [field === "ttft" ? "heartbeat" : "stream"];
+  const start = Date.parse(metric.windowStart);
+  const end = Date.parse(metric.windowEnd);
+  const trace = obs.recentTraces.find((t) => {
+    if (t.source !== "scheduled" || !scenarios.includes(t.scenario)) return false;
+    const at = Date.parse(t.at);
+    return at >= start && at <= end;
+  });
+  if (trace && trace.outcome !== "ok") {
+    return trace.httpCode && trace.httpCode >= 400
+      ? `HTTP ${trace.httpCode}`
+      : formatOutcomeL(trace.outcome, dict);
+  }
+  return trace || metric.sent > 0 ? dict.common.noValidSample : dict.common.unmeasured;
 }
 
 export function formatCapabilityStatusL(

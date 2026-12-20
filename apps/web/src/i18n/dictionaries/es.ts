@@ -34,6 +34,7 @@ export const es: Dictionary = {
     loading: "Cargando...",
     backHome: "Volver al inicio",
     backModels: "Volver a modelos",
+    noValidSample: "Sin muestra válida",
     noSample: "Sin muestra",
     perRequestUnit: "/solicitud",
     priceInPrefix: "Ent",
@@ -382,6 +383,7 @@ export const es: Dictionary = {
     colFidelity: "Fidelidad",
     colTtftP50: "TTFT P50",
     colUptime: "Disp. {days}d",
+    latencyNote: "Solo se grafican rutas con precio y latencia. La referencia oficial cubre 30 minutos. Si el P50 de 7 días no supera la referencia, se muestra la referencia más 50–300 ms.",
     officialNoTtftTitle:
       "Las fuentes públicas aún no reportan TTFT P50 oficial para este modelo",
     noStationsForModel: "Aún no hay relays publicados para {model}",

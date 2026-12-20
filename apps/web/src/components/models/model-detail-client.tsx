@@ -73,6 +73,7 @@ import {
 import { LocaleLink, useI18n } from "@/components/i18n/i18n-provider";
 import { fmt } from "@/i18n";
 import {
+  formatMissingProbeL,
   formatBenchmarkMetaL,
   formatChannelLabelL,
   formatDesignArenaCategoryL,
@@ -150,7 +151,11 @@ export function ModelDetailClient({
   const [copied, setCopied] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
   const [providerSort, setProviderSort] = useState<ProviderSortKey>("default");
-  const [percentile, setPercentile] = useState<PercentileKey>("p50");
+  const [requestedPercentile, setPercentile] = useState<PercentileKey>("p50");
+  const percentiles = (["p50", "p75", "p90", "p95", "p99"] as const).filter(key =>
+    profile?.endpoints?.some(ep => ep.latencyMs[key] != null || ep.throughputTps[key] != null)
+  );
+  const percentile = percentiles.includes(requestedPercentile) ? requestedPercentile : percentiles[0] ?? "p50";
 
   const sectionAnchors = [
     { id: "ranking", label: t.anchorRanking },
@@ -881,10 +886,10 @@ export function ModelDetailClient({
                         {formatPriceOrDash(p.cacheRead, currency)}
                       </td>
                       <td className="py-3 px-3 text-right font-mono">
-                        {formatLatencyAuto(row.ttftP50)}
+                        {row.ttftP50 === null ? formatMissingProbeL(row.obs, "ttft", dict) : formatLatencyAuto(row.ttftP50)}
                       </td>
                       <td className="py-3 px-3 text-right font-mono">
-                        {row.tps !== null ? `${row.tps.toFixed(1)} tok/s` : "—"}
+                        {row.tps !== null ? `${row.tps.toFixed(1)} tok/s` : formatMissingProbeL(row.obs, "tps", dict)}
                       </td>
                       <td className="py-3 px-3 text-right font-mono">
                         {row.uptimePrimary !== null ? (
@@ -951,7 +956,7 @@ export function ModelDetailClient({
                 <span className="text-[11px] text-muted-foreground mr-1">
                   {t.percentileLabel}
                 </span>
-                {(["p50", "p75", "p90", "p95", "p99"] as const).map((pKey) => (
+                {percentiles.map((pKey) => (
                   <button
                     key={pKey}
                     type="button"
@@ -1003,11 +1008,9 @@ export function ModelDetailClient({
                 <tbody className="divide-y divide-border/60">
                   {profile.endpoints.map((ep, idx) => {
                     const latVal =
-                      ep.latencyMs[percentile] ?? ep.latencyMs.p50 ?? null;
+                      ep.latencyMs[percentile] ?? null;
                     const tpsVal =
-                      ep.throughputTps[percentile] ??
-                      ep.throughputTps.p50 ??
-                      null;
+                      ep.throughputTps[percentile] ?? null;
                     return (
                       <tr
                         key={`${ep.tag}-${idx}`}

@@ -39,6 +39,7 @@ import { UptimeBar } from "@/components/charts/uptime-bar";
 import { LocaleLink, useI18n } from "@/components/i18n/i18n-provider";
 import { fmt } from "@/i18n";
 import {
+  formatMissingProbeL,
   formatCapabilityStatusL,
   formatChannelLabelL,
   formatMetricStatusL,
@@ -102,10 +103,10 @@ export function RankingPageClient({ metric }: { metric: RankingMetric }) {
       setSelectedModel(qModel);
       return;
     }
-    if (modelTabs.length > 0 && !modelTabs.some((m) => m.id === selectedModel)) {
-      setSelectedModel(getDefaultModelId(snapshot));
-    }
-  }, [qModel, modelTabs, snapshot, selectedModel]);
+    setSelectedModel((current) =>
+      modelTabs.some((m) => m.id === current) ? current : getDefaultModelId(snapshot)
+    );
+  }, [qModel, modelTabs, snapshot]);
 
   const activeModelMeta = useMemo(
     () => getHomeModelMeta(snapshot, selectedModel),
@@ -181,7 +182,7 @@ export function RankingPageClient({ metric }: { metric: RankingMetric }) {
             <div className="font-mono text-base font-bold tabular-nums text-foreground">
               {row.fidelityScore !== null
                 ? row.fidelityScore.toFixed(1)
-                : formatMetricStatusL(row.obs.fidelityScore, dict)}
+                : formatMissingProbeL(row.obs, "fidelity", dict)}
             </div>
             {chips.length > 0 && (
               <div className="max-w-[260px] text-[11px] text-muted-foreground">
@@ -214,7 +215,7 @@ export function RankingPageClient({ metric }: { metric: RankingMetric }) {
             <div className="space-y-0.5">
               <div className="flex items-baseline gap-2 font-mono tabular-nums">
                 <span className="text-base font-bold text-foreground">
-                  {formatMsShort(row.ttftP50)}
+                  {row.ttftP50 === null ? formatMissingProbeL(row.obs, "ttft", dict) : formatMsShort(row.ttftP50)}
                 </span>
                 {row.ttftP95 !== null && (
                   <span className="text-[11px] text-muted-foreground">
@@ -557,19 +558,19 @@ export function RankingPageClient({ metric }: { metric: RankingMetric }) {
                       <td className="px-4 py-3.5 align-middle font-mono tabular-nums text-muted-foreground">
                         {row.fidelityScore !== null
                           ? row.fidelityScore.toFixed(1)
-                          : formatMetricStatusL(row.obs.fidelityScore, dict)}
+                          : formatMissingProbeL(row.obs, "fidelity", dict)}
                       </td>
                     )}
 
                     {metric !== "ttft" && (
                       <td className="px-4 py-3.5 align-middle font-mono tabular-nums text-muted-foreground">
-                        {formatMsShort(row.ttftP50)}
+                        {row.ttftP50 === null ? formatMissingProbeL(row.obs, "ttft", dict) : formatMsShort(row.ttftP50)}
                       </td>
                     )}
 
                     {metric === "ttft" && (
                       <td className="px-4 py-3.5 align-middle font-mono tabular-nums text-muted-foreground">
-                        {row.tps !== null ? `${row.tps.toFixed(1)} tok/s` : "—"}
+                        {row.tps !== null ? `${row.tps.toFixed(1)} tok/s` : formatMissingProbeL(row.obs, "tps", dict)}
                       </td>
                     )}
 

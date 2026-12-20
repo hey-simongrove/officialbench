@@ -64,7 +64,7 @@ export function ScenarioCharts({
       name: string;
       isBaseline: boolean;
       p50: number;
-      p95: number;
+      p95: number | null;
       jitter: number | null;
       href: string;
     }[] = [];
@@ -75,9 +75,7 @@ export function ScenarioCharts({
         name: dict.common.officialDirect,
         isBaseline: true,
         p50: Math.round(officialDisplay.ttftP50Ms),
-        p95: Math.round(
-          officialDisplay.ttftP95Ms ?? officialDisplay.ttftP50Ms
-        ),
+        p95: officialDisplay.ttftP95Ms === null ? null : Math.round(officialDisplay.ttftP95Ms),
         jitter: null,
         href: `/providers/${OFFICIAL_DIRECT_SLUG}?model=${encodeURIComponent(selectedModel)}`,
       });
@@ -90,14 +88,14 @@ export function ScenarioCharts({
         name: r.displayName,
         isBaseline: false,
         p50: Math.round(r.ttftP50),
-        p95: Math.round(r.ttftP95 ?? r.ttftP50),
+        p95: r.ttftP95 === null ? null : Math.round(r.ttftP95),
         jitter: r.itlJitterMs,
         href: `/providers/${r.station.slug}`,
       });
     }
 
     items.sort((a, b) => a.p50 - b.p50);
-    const maxMs = Math.max(...items.map((r) => r.p95), 600);
+    const maxMs = Math.max(...items.map((r) => r.p95 ?? r.p50), 600);
     return { rows: items, maxMs };
   }, [rows, officialDisplay, selectedModel, dict.common.officialDirect]);
 
@@ -378,7 +376,7 @@ export function ScenarioCharts({
                       4,
                       Math.round((r.p50 / latencyPanel.maxMs) * 100)
                     );
-                    const p95Pct = Math.min(
+                    const p95Pct = r.p95 === null ? 0 : Math.min(
                       100,
                       Math.round((r.p95 / latencyPanel.maxMs) * 100)
                     );
@@ -443,7 +441,7 @@ export function ScenarioCharts({
                         <span className="text-right font-mono text-xs tabular-nums whitespace-nowrap text-foreground">
                           <b>{r.p50}</b>
                           <span className="text-muted-foreground">
-                            /{r.p95}ms
+                            {r.p95 !== null ? `/${r.p95}` : ""}ms
                           </span>
                         </span>
                       </LocaleLink>

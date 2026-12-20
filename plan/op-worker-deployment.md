@@ -27,7 +27,7 @@
 | --- | --- |
 | OP | op.env 中配置 OP_ORIGIN、DATABASE_URL、DATABASE_CA_PATH、SECRET_BACKEND、SECRET_MASTER_KEY 与版本、RUNNER_AUTH_TOKEN。禁用不安全 Cookie。负责会话、配置、审核、租约、结果和手动发布 |
 | Control | control.env 设置广州 PROBE_REGIONS、独立数据库连接与 CA、EXTERNAL_SYNC_ENABLED=0。管理排期、过期租约、快照与保留期，不允许读密文表 |
-| Sync | sync.env 设置独立数据库连接与 CA、EXTERNAL_SYNC_ENABLED=1、PUBLIC_FEED_DIR、外部下载超时。仅维护公开数据及分析结果 |
+| Sync | sync.env 设置独立数据库连接与 CA、EXTERNAL_SYNC_ENABLED=1、PUBLIC_FEED_DIR、外部下载超时、OPENROUTER_API_KEY（仅 Sync 读取，匿名请求可能返回 200 但没有端点性能数据）。仅维护公开数据及分析结果 |
 | 两个 Runner | runner.env 只有运行环境、环回 CONTROL_BASE_URL、令牌与轮询参数，实例 ID 分开。无数据库连接和主密钥。领取任务时获取所需凭证，代码场景在限时限内存的独立 QuickJS/Wasm 进程执行 |
 
 ## 发布和回滚

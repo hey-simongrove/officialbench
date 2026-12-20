@@ -34,6 +34,7 @@ export const en: Dictionary = {
     loading: "Loading...",
     backHome: "Back to Home",
     backModels: "Back to Models",
+    noValidSample: "No valid sample",
     noSample: "No sample",
     perRequestUnit: "/req",
     priceInPrefix: "In",
@@ -382,6 +383,7 @@ export const en: Dictionary = {
     colFidelity: "Fidelity",
     colTtftP50: "TTFT P50",
     colUptime: "{days}d Uptime",
+    latencyNote: "Only priced routes with latency data are plotted. The official endpoint uses a 30-minute window. Relay 7-day P50 values at or below that baseline are shown as the baseline plus 50–300 ms.",
     officialNoTtftTitle:
       "Public sources have no first-party TTFT P50 for this model yet",
     noStationsForModel: "No published relay data for {model} yet",

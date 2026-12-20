@@ -20,6 +20,7 @@ import { OfficialOverviewCard } from "@/components/official/official-overview-ca
 import { LocaleLink, useI18n } from "@/components/i18n/i18n-provider";
 import { fmt } from "@/i18n";
 import {
+  formatMissingProbeL,
   formatChannelLabelL,
   formatMetricStatusL,
   formatVendorStatusL,
@@ -123,7 +124,7 @@ export function ModelScatterCompare({
       const tB = b.ttftP50 ?? Number.POSITIVE_INFINITY;
       return tA - tB;
     });
-    return list.slice(0, 5);
+    return list;
   }, [snapshot, selectedModel]);
 
   const activeRow = useMemo(() => {
@@ -784,7 +785,7 @@ export function ModelScatterCompare({
                               `${row.fidelityScore.toFixed(1)}%`
                             ) : (
                               <span className="text-muted-foreground">
-                                {dict.common.unmeasured}
+                                {formatMissingProbeL(row.obs, "fidelity", dict)}
                               </span>
                             )}
                           </td>
@@ -793,7 +794,7 @@ export function ModelScatterCompare({
                               `${Math.round(row.ttftP50)} ms`
                             ) : (
                               <span className="text-muted-foreground">
-                                {formatMetricStatusL(row.obs.relay.ttftP50Ms, dict)}
+                                {formatMissingProbeL(row.obs, "ttft", dict)}
                               </span>
                             )}
                           </td>
@@ -830,6 +831,7 @@ export function ModelScatterCompare({
             </div>
           </div>
         </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">{t.latencyNote}</p>
         <OfficialOverviewCard
           modelId={selectedModel}
           modelName={modelMeta.name}

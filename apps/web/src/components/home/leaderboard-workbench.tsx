@@ -43,6 +43,7 @@ import { CurrencyInlineToggle } from "@/components/layout/currency-inline-toggle
 import { LocaleLink, useI18n } from "@/components/i18n/i18n-provider";
 import { fmt, type Dictionary } from "@/i18n";
 import {
+  formatMissingProbeL,
   formatCapabilityStatusL,
   formatChannelLabelL,
   formatMetricStatusL,
@@ -820,7 +821,7 @@ export function LeaderboardWorkbench({
                               `${row.fidelityScore.toFixed(1)}%`
                             ) : (
                               <span className="text-muted-foreground">
-                                {dict.common.unmeasured}
+                                {formatMissingProbeL(row.obs, "fidelity", dict)}
                               </span>
                             )}
                           </td>
@@ -828,10 +829,7 @@ export function LeaderboardWorkbench({
                             <span>
                               {row.ttftP50 !== null
                                 ? Math.round(row.ttftP50)
-                                : formatMetricStatusL(
-                                    row.obs.relay.ttftP50Ms,
-                                    dict
-                                  )}
+                                : formatMissingProbeL(row.obs, "ttft", dict)}
                             </span>
                             {row.tps !== null && (
                               <span className="ml-1 text-[11px] text-muted-foreground">
@@ -1073,7 +1071,7 @@ export function LeaderboardWorkbench({
                                 `${row.fidelityScore.toFixed(1)}%`
                               ) : (
                                 <span className="text-muted-foreground">
-                                  {dict.common.unmeasured}
+                                  {formatMissingProbeL(row.obs, "fidelity", dict)}
                                 </span>
                               )}
                             </td>
@@ -1082,7 +1080,7 @@ export function LeaderboardWorkbench({
                                 <span className="font-mono tabular-nums w-[84px]">
                                   {row.ttftP50 !== null
                                     ? `${Math.round(row.ttftP50)}ms`
-                                    : dict.common.unmeasured}
+                                    : formatMissingProbeL(row.obs, "ttft", dict)}
                                   {row.tps !== null
                                     ? ` / ${row.tps.toFixed(1)}`
                                     : ""}
