@@ -63,6 +63,7 @@ export const ja: Dictionary = {
       unsupported: "非対応確認済",
     },
     capability: {
+      inconclusive: "証拠不足",
       verified: "検証済",
       miss: "ヒットなし",
       partial: "一部検証",
@@ -70,6 +71,7 @@ export const ja: Dictionary = {
       unmeasured: "未計測",
     },
     capabilityShort: {
+      inconclusive: "証拠不足",
       verified: "実測通過",
       partial: "一部対応",
       miss: "ヒットなし",
@@ -412,7 +414,7 @@ export const ja: Dictionary = {
     l2Group: "プロトコル・機能条件",
     filterCache: "Prompt Cache ヒット",
     filterAnthropic: "Anthropic 原生対応",
-    filterThinking: "Thinking 透過対応",
+    filterThinking: "両設定を確認",
     filterTools: "ツール呼出通過",
     filterStructured: "Strict JSON Schema",
     stabilityGroup: "安定性ガードレール",
@@ -435,7 +437,7 @@ export const ja: Dictionary = {
     cacheSpeedup: " · TTFT {sign}{pct}%",
     cachePending: "Cache 未検証",
     capToolsPass: "ツール通過",
-    capThinkingPass: "Thinking透過",
+    capThinkingPass: "両設定を確認",
     collapseMore: "残り {count} 件を折りたたむ",
     expandMore: "残り {count} 件を表示（全 {total} 件）",
     collapseFullTable: "詳細データ表を閉じる",
@@ -497,7 +499,10 @@ export const ja: Dictionary = {
     capToolsTitle: "ツール呼出",
     capToolsSub: "並列 Tool Calling とスキーマ制約検証",
     capThinkingTitle: "思考推論",
-    capThinkingSub: "Extended Thinking / Reasoning の完全透過",
+    capPending: "計測待ち",
+    thinkingPairs: "サイトとモデルの組み合わせ {total} 件 · 両方正答 {correct} · 両方に推論の証拠 {evidence} · 証拠不足 {inconclusive}",
+    thinkingDetail: "応答 {answered}/2 · 正答 {correct} · 推論の証拠 {evidence}/2",
+    capThinkingSub: "毎日同じ問題を低・高で検証。両方が正答かつ推論の証拠が必要です。判定できたサイトのみ集計。",
     capCacheTitle: "キャッシュ",
     capCacheSub: "1モデル以上でヒット確認済みのサイト割合（割引は別途検証）",
     capCacheHitCount: "{hit}/{total} ヒット",
@@ -1066,10 +1071,8 @@ export const ja: Dictionary = {
       {
         track: "プロトコル",
         scenario: "キャッシュ・思考推論（cache / thinking）",
-        cadence:
-          "キャッシュ日次 1 組コールド/ウォーム；思考は火・金曜に低/高検証",
-        output:
-          "新規キャッシュ読込量と推論透過を検証（思考シナリオは TTFT に混在させない）",
+        cadence: "登録時と毎日、キャッシュの初回と再取得、低・高で同じ問題を検証",
+        output: "キャッシュ読み取り、正答、推論トークンまたはプロトコルの印を個別に確認。証拠不足は別集計し、計算量は断定しません。思考は TTFT 対象外です。",
       },
       {
         track: "忠実度検証",

@@ -53,45 +53,37 @@ export function HomeContentZones({
       obsByStation.set(o.stationSlug, list);
     }
 
-    const tallySingle = (key: CapabilityKey) => {
-      let verified = 0;
-      let partial = 0;
-      let unsupported = 0;
-      let misses = 0;
-      let unmeasured = 0;
+    function tally(key: CapabilityKey | "native") {
+      const counts = { verified: 0, partial: 0, unsupported: 0, unmeasured: 0, inconclusive: 0, miss: 0 };
       for (const st of stations) {
-        const res = aggregateStationCapability(
-          obsByStation.get(st.slug) ?? [],
-          key
-        );
-        if (res.status === "verified") verified += 1;
-        else if (res.status === "partial") partial += 1;
-        else if (res.status === "miss") misses += 1;
-        else if (res.status === "unsupported") unsupported += 1;
-        else unmeasured += 1;
+        const rows = obsByStation.get(st.slug) ?? [];
+        if (key !== "native") {
+          counts[aggregateStationCapability(rows, key).status]++;
+          continue;
+        }
+        const statuses = PROTOCOL_KEYS.map((k) => aggregateStationCapability(rows, k).status);
+        const priority: CapabilityStatus[] = ["verified", "partial", "unsupported", "inconclusive"];
+        counts[priority.find((status) => statuses.includes(status)) ?? "unmeasured"]++;
       }
-      return { verified, partial, unsupported, unmeasured, misses };
-    };
-
-    let protoVerified = 0;
-    let protoPartial = 0;
-    let protoUnsupported = 0;
-    let protoUnmeasured = 0;
-    for (const st of stations) {
-      const stObs = obsByStation.get(st.slug) ?? [];
-      const statuses: CapabilityStatus[] = PROTOCOL_KEYS.map(
-        (k) => aggregateStationCapability(stObs, k).status
-      );
-      if (statuses.includes("verified")) protoVerified += 1;
-      else if (statuses.includes("partial")) protoPartial += 1;
-      else if (statuses.includes("unsupported")) protoUnsupported += 1;
-      else protoUnmeasured += 1;
+      return {
+        verifiedCount: counts.verified,
+        partialCount: counts.partial,
+        unsupportedCount: counts.unsupported + counts.miss,
+        unmeasured: counts.unmeasured,
+        inconclusive: counts.inconclusive,
+        total: stations.length - counts.unmeasured - counts.inconclusive,
+      };
     }
 
-    const tools = tallySingle("toolCalling");
-    const thinking = tallySingle("extendedThinking");
-    const cache = tallySingle("promptCaching");
-
+    const pairs = observations.flatMap((obs) =>
+      obs.capabilities.filter((cap) => cap.key === "extendedThinking" && cap.thinking)
+    );
+    const thinkingNote = pairs.length ? fmt(t.thinkingPairs, {
+      total: pairs.length,
+      correct: pairs.filter((cap) => cap.thinking?.correct === 2).length,
+      evidence: pairs.filter((cap) => cap.thinking?.evidence === 2).length,
+      inconclusive: pairs.filter((cap) => cap.status === "inconclusive").length,
+    }) : null;
     const stationBySlug = new Map(stations.map((s) => [s.slug, s]));
     const cacheEvidence = observations
       .filter((o) => o.modelId === selectedModel)
@@ -121,50 +113,37 @@ export function HomeContentZones({
           })
         : null;
 
-    const total = stations.length;
     return [
       {
         key: "anthropicNative",
         title: t.capNativeTitle,
         subtitle: t.capNativeSub,
-        verifiedCount: protoVerified,
-        partialCount: protoPartial,
-        unsupportedCount: protoUnsupported + protoUnmeasured,
-        total,
-        cacheNote: null as string | null,
+        ...tally("native"),
+        note: null,
       },
       {
         key: "toolCalling",
         title: t.capToolsTitle,
         subtitle: t.capToolsSub,
-        verifiedCount: tools.verified,
-        partialCount: tools.partial,
-        unsupportedCount: tools.unsupported + tools.unmeasured,
-        total,
-        cacheNote: null as string | null,
+        ...tally("toolCalling"),
+        note: null,
       },
       {
         key: "extendedThinking",
         title: t.capThinkingTitle,
         subtitle: t.capThinkingSub,
-        verifiedCount: thinking.verified,
-        partialCount: thinking.partial,
-        unsupportedCount: thinking.unsupported + thinking.unmeasured,
-        total,
-        cacheNote: null as string | null,
+        ...tally("extendedThinking"),
+        note: thinkingNote,
       },
       {
         key: "promptCaching",
         title: t.capCacheTitle,
         subtitle: t.capCacheSub,
-        verifiedCount: cache.verified,
-        partialCount: cache.partial,
-        unsupportedCount: cache.misses,
-        total: total - cache.unmeasured,
-        cacheNote,
+        ...tally("promptCaching"),
+        note: cacheNote ? fmt(t.capCacheMeasured, { model: getHomeModelMeta(snapshot, selectedModel).shortName, note: cacheNote }) : null,
       },
     ];
-  }, [stations, observations, selectedModel, t]);
+  }, [stations, observations, snapshot, selectedModel, t]);
 
   const verificationSteps = useMemo(() => {
     const l1Sample = pickTraceSample(snapshot, selectedModel, [
@@ -237,7 +216,6 @@ export function HomeContentZones({
     ];
   }, [snapshot, selectedModel, dict, t]);
 
-  const activeModelShortName = getHomeModelMeta(snapshot, selectedModel).shortName;
 
   return (
     <div>
@@ -287,7 +265,7 @@ export function HomeContentZones({
                       <h3 className="text-base font-semibold tracking-tight text-foreground group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                         {cap.title}
                       </h3>
-                      <span className="font-mono text-base font-bold text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">
+                      <span className={`font-mono text-base font-bold tabular-nums ${cap.total ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}>
                         {cap.key === "promptCaching"
                           ? cap.total
                             ? fmt(t.capCacheHitCount, {
@@ -295,21 +273,17 @@ export function HomeContentZones({
                                 total: cap.total,
                               })
                             : t.capCacheNoData
-                          : fmt(t.capPassCount, {
-                              pass: cap.verifiedCount,
-                              total: cap.total,
-                            })}
+                          : cap.total
+                            ? fmt(t.capPassCount, { pass: cap.verifiedCount, total: cap.total })
+                            : cap.inconclusive ? dict.status.capability.inconclusive : t.capPending}
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {cap.subtitle}
                     </p>
-                    {cap.cacheNote && (
-                      <p className="pt-0.5 font-mono text-xs text-indigo-700 dark:text-indigo-300 tabular-nums">
-                        {fmt(t.capCacheMeasured, {
-                          model: activeModelShortName,
-                          note: cap.cacheNote,
-                        })}
+                    {cap.note && (
+                      <p className="pt-0.5 text-xs text-indigo-700 dark:text-indigo-300 tabular-nums">
+                        {cap.note}
                       </p>
                     )}
                   </div>
@@ -334,11 +308,15 @@ export function HomeContentZones({
                               miss: cap.unsupportedCount,
                               unmeasured: stations.length - cap.total,
                             })
-                          : fmt(t.capBreakdown, {
-                              verified: cap.verifiedCount,
-                              partial: cap.partialCount,
-                              unsupported: cap.unsupportedCount,
-                            })}
+                          : [
+                              cap.total && fmt(t.capBreakdown, {
+                                verified: cap.verifiedCount,
+                                partial: cap.partialCount,
+                                unsupported: cap.unsupportedCount,
+                              }),
+                              cap.inconclusive && `${cap.inconclusive} ${dict.status.capability.inconclusive}`,
+                              cap.unmeasured && `${cap.unmeasured} ${dict.status.capability.unmeasured}`,
+                            ].filter(Boolean).join(" · ")}
                       </span>
                       <ChevronRight className="h-3.5 w-3.5 shrink-0 font-sans transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
                     </div>

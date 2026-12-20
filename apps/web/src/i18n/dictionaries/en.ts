@@ -63,6 +63,7 @@ export const en: Dictionary = {
       unsupported: "Verified unsupported",
     },
     capability: {
+      inconclusive: "Inconclusive",
       verified: "Verified",
       miss: "No hit",
       partial: "Partial",
@@ -70,6 +71,7 @@ export const en: Dictionary = {
       unmeasured: "Unmeasured",
     },
     capabilityShort: {
+      inconclusive: "Inconclusive",
       verified: "Verified",
       partial: "Partial",
       miss: "No hit",
@@ -418,7 +420,7 @@ export const en: Dictionary = {
     l2Group: "Protocol & Feature Requirements",
     filterCache: "Prompt Cache Hit",
     filterAnthropic: "Anthropic Native",
-    filterThinking: "Extended Thinking",
+    filterThinking: "Both levels verified",
     filterTools: "Tool Calling Verified",
     filterStructured: "Strict JSON Schema",
     stabilityGroup: "Stability Guardrail",
@@ -442,7 +444,7 @@ export const en: Dictionary = {
     cacheSpeedup: " · TTFT {sign}{pct}%",
     cachePending: "Cache Pending",
     capToolsPass: "Tools Verified",
-    capThinkingPass: "Thinking Pass",
+    capThinkingPass: "Both levels verified",
     collapseMore: "Collapse remaining {count} relays",
     expandMore: "Show {count} more relays ({total} total)",
     collapseFullTable: "Hide Full Benchmark Table",
@@ -509,7 +511,10 @@ export const en: Dictionary = {
     capToolsTitle: "Tool Calling",
     capToolsSub: "Parallel Tool Calling & schema validation",
     capThinkingTitle: "Extended Thinking",
-    capThinkingSub: "Extended Thinking / Reasoning full passthrough",
+    capPending: "Pending",
+    thinkingPairs: "{total} relay/model pairs · Both correct {correct} · Evidence at both levels {evidence} · Inconclusive {inconclusive}",
+    thinkingDetail: "Replies {answered}/2 · Correct {correct} · Reasoning evidence {evidence}/2",
+    capThinkingSub: "Daily low/high test on the same puzzle. Both answers must be correct with reasoning evidence. Only conclusive stations count.",
     capCacheTitle: "Prompt Caching",
     capCacheSub:
       "Share of stations with confirmed cache hits on ≥1 model; billing verified separately",
@@ -1091,9 +1096,8 @@ export const en: Dictionary = {
       {
         track: "Protocols",
         scenario: "Caching & Thinking (cache / thinking)",
-        cadence: "Daily cold/warm cache pair; Tue & Fri low/high thinking",
-        output:
-          "Verifies incremental cache reads and reasoning passthrough (thinking excluded from TTFT)",
+        cadence: "On enrollment and daily, paired cache reads and the same puzzle at low and high effort",
+        output: "Check cache reads, answers and reasoning tokens or protocol markers separately. Missing evidence is inconclusive. Markers do not prove compute intensity. Thinking is excluded from TTFT.",
       },
       {
         track: "Fidelity",

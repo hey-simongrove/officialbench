@@ -35,7 +35,7 @@ export function CapabilityStatusIcon({
       />
     );
   }
-  if (status === "unmeasured" || status === "miss") {
+  if (status === "unmeasured" || status === "inconclusive" || status === "miss") {
     return (
       <MinusCircle
         className={cn(

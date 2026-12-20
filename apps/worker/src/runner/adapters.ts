@@ -50,6 +50,7 @@ export interface AdapterResponse {
   summary: string;
   httpStatus?: number;
   bodyHead?: string;
+  reasoningBlock?: boolean;
 }
 
 function approxTokens(text: string): number {
@@ -425,7 +426,7 @@ export function buildHeadersAndBody(
     max_tokens: effectiveEffort
       ? Math.max(req.maxTokens ?? 512, effectiveEffort === "high" ? 2048 : 1024)
       : (req.maxTokens ?? 512),
-    temperature: req.temperature ?? 0,
+    ...(effectiveEffort ? {} : { temperature: req.temperature ?? 0 }),
   };
   if (req.stream) {
     body.stream_options = { include_usage: true };
@@ -858,6 +859,7 @@ export async function invokeUpstream(
     const toolCalls: ToolCallResult[] = [];
     let usage: Usage | null = null;
 
+    let reasoningBlock = false;
     if (Array.isArray(data)) {
       // Gemini streamGenerateContent fallback when upstream returns a JSON array of chunks
       const textParts: string[] = [];
@@ -876,7 +878,10 @@ export async function invokeUpstream(
               }
             | undefined;
           for (const part of content?.parts ?? []) {
-            if (part?.thought === true) continue;
+            if (part?.thought === true) {
+              if (part.text?.trim()) reasoningBlock = true;
+              continue;
+            }
             if (typeof part?.text === "string") textParts.push(part.text);
             const fc = part?.functionCall;
             if (fc && typeof fc.name === "string") {
@@ -901,6 +906,9 @@ export async function invokeUpstream(
         | Record<string, unknown>
         | undefined;
       if (typeof msg?.content === "string") text = msg.content;
+      reasoningBlock = [msg?.reasoning_content, msg?.reasoning].some(
+        (value) => typeof value === "string" && value.trim().length > 0
+      );
       if (Array.isArray(msg?.tool_calls)) {
         for (const tc of msg.tool_calls as Array<Record<string, unknown>>) {
           const fn = tc.function as Record<string, unknown> | undefined;
@@ -922,6 +930,12 @@ export async function invokeUpstream(
     } else if (Array.isArray(data.content)) {
       const textParts: string[] = [];
       for (const block of data.content as Array<Record<string, unknown>>) {
+        if (block?.type === "thinking" || block?.type === "redacted_thinking") {
+          if ([block.thinking, block.signature, block.data].some(
+            (v) => typeof v === "string" && v.trim().length > 0
+          )) reasoningBlock = true;
+          continue;
+        }
         if (typeof block?.text === "string") {
           textParts.push(block.text);
         }
@@ -961,7 +975,10 @@ export async function invokeUpstream(
         | undefined;
       const textParts: string[] = [];
       for (const part of content?.parts ?? []) {
-        if (part?.thought === true) continue;
+        if (part?.thought === true) {
+          if (part.text?.trim()) reasoningBlock = true;
+          continue;
+        }
         if (typeof part?.text === "string") {
           textParts.push(part.text);
         }
@@ -985,6 +1002,11 @@ export async function invokeUpstream(
 
     if (!Array.isArray(data)) {
       usage = mergeUsage(usage, extractEventUsage(data));
+      if (Array.isArray(data.output)) {
+        reasoningBlock ||= data.output.some((item) =>
+          item?.type === "reasoning" && (item.id || item.encrypted_content || item.summary?.length)
+        );
+      }
     }
 
     return {
@@ -1001,6 +1023,7 @@ export async function invokeUpstream(
         itlJitterMs: null,
       },
       usage,
+      reasoningBlock,
       eventCount: 1,
       summary: "非流式响应完成",
     };

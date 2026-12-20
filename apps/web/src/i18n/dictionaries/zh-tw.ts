@@ -63,6 +63,7 @@ export const zhTw: Dictionary = {
       unsupported: "已核驗不支援",
     },
     capability: {
+      inconclusive: "證據不足",
       verified: "已驗證",
       miss: "未見命中",
       partial: "部分核驗",
@@ -70,6 +71,7 @@ export const zhTw: Dictionary = {
       unmeasured: "未測",
     },
     capabilityShort: {
+      inconclusive: "證據不足",
       verified: "實測通過",
       partial: "部分支援",
       miss: "未見命中",
@@ -410,7 +412,7 @@ export const zhTw: Dictionary = {
     l2Group: "協議與工程門檻",
     filterCache: "Prompt Cache 命中",
     filterAnthropic: "Anthropic 原生協議",
-    filterThinking: "Thinking 推理透傳",
+    filterThinking: "雙檔驗證",
     filterTools: "工具調用通過",
     filterStructured: "Strict JSON Schema",
     stabilityGroup: "穩定性護欄",
@@ -433,7 +435,7 @@ export const zhTw: Dictionary = {
     cacheSpeedup: " · 首字 {sign}{pct}%",
     cachePending: "Cache 待測",
     capToolsPass: "工具調用通過",
-    capThinkingPass: "Thinking 透傳",
+    capThinkingPass: "雙檔驗證",
     collapseMore: "收合其餘 {count} 家",
     expandMore: "展開其餘 {count} 家中轉站（共 {total} 家）",
     collapseFullTable: "收合完整實測資料表",
@@ -494,7 +496,10 @@ export const zhTw: Dictionary = {
     capToolsTitle: "工具調用",
     capToolsSub: "並行 Tool Calling 與 Schema 約束校驗",
     capThinkingTitle: "思考推理",
-    capThinkingSub: "Extended Thinking / Reasoning 完整透傳",
+    capPending: "待檢測",
+    thinkingPairs: "{total} 組站點與模型 · 雙檔答對 {correct} · 雙檔有推理證據 {evidence} · 證據不足 {inconclusive}",
+    thinkingDetail: "回覆 {answered}/2 · 答對 {correct} 檔 · 推理證據 {evidence}/2",
+    capThinkingSub: "每天同題測低、高檔，雙檔均答對且有推理證據才通過。僅統計可判定站點。",
     capCacheTitle: "快取",
     capCacheSub: "按站統計至少一款模型有命中的比例，折扣另行核驗",
     capCacheHitCount: "{hit}/{total} 站有命中",
@@ -1054,9 +1059,8 @@ export const zhTw: Dictionary = {
       {
         track: "協議與特性",
         scenario: "Prompt 快取與思考檔位（cache / thinking）",
-        cadence: "快取每日 1 組冷暖配對；思考每週二、五測低/高檔",
-        output:
-          "核驗真實新增快取讀量與思考推理透傳（思考場景不混入 TTFT 統計）",
+        cadence: "首次接入及每日各一次，快取冷暖配對，思考低高檔同題",
+        output: "分別核驗快取讀量、答案與推理用量或協議標記。證據不足單列，不能據此斷言真實算力。思考不計入首字延遲。",
       },
       {
         track: "保真確定性",

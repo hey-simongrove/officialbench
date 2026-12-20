@@ -20,6 +20,7 @@ import type { AdapterResponse } from "@ob/worker/runner/adapters";
 import { aggregateStationCapability, hasConfirmedCacheHit } from "@ob/contracts/format-metric";
 import {
   computeCacheCapability,
+  computeThinkingCapability,
   computeFidelityScore,
   computeStationOverallScore,
   scoreFidelityPct,
@@ -680,6 +681,29 @@ async function testT145uGeminiStreamThoughtsInstructionsAndCacheUsage() {
     started_at: "2026-12-15T11:00:00Z", finished_at: "2026-12-15T11:00:01Z",
     outcome, http_code: 200, timings: null, usage: null, checks, evidence: null,
   });
+  const low = mkF("pair", "thinking", 1, { thinkingEffort: "low", answerCorrect: true, reasoningBlock: true });
+  const high = mkF("pair", "thinking", 2, { thinkingEffort: "high", answerCorrect: true, reasoningBlock: true });
+  const noSignal = [low, high].map(r => ({ ...r, checks: { ...r.checks, reasoningBlock: false } }));
+  assert.equal(computeThinkingCapability([]).status, "unmeasured");
+  assert.equal(computeThinkingCapability(noSignal).status, "inconclusive");
+  assert.equal(computeThinkingCapability([low, high]).status, "verified");
+  assert.equal(computeThinkingCapability(noSignal.map(r => ({
+    ...r, usage: extractUsage({ reasoning_tokens: 15 }),
+  }))).status, "verified");
+  assert.equal(computeThinkingCapability([low]).status, "partial");
+  assert.equal(computeThinkingCapability([low, { ...high, task_id: "other" }]).status, "partial");
+  assert.equal(computeThinkingCapability([low, { ...high, outcome: "timeout" }]).status, "partial");
+  assert.equal(computeThinkingCapability([low, { ...high, checks: low.checks }]).status, "partial");
+  assert.equal(computeThinkingCapability([low, { ...high, checks: { ...high.checks, answerCorrect: false } }]).status, "partial");
+  assert.equal(computeThinkingCapability([low, high].map(r => ({
+    ...r, outcome: "protocol_error", checks: { effortRejected: true },
+  }))).status, "unsupported");
+  assert.equal(computeFidelityScore([low], now).status, "unmeasured");
+  assert.equal(computeFidelityScore(noSignal, now).macroPassRatePct, 100);
+  assert.equal(aggregateStationCapability([{
+    modelId: "m1", capabilities: [computeThinkingCapability(noSignal)],
+  }], "extendedThinking").status, "inconclusive");
+
   const fid = computeFidelityScore([
     mkF("t1", "code", 1, { unitTestsPassed: true }),
     mkF("t2", "reasoning", 1, { exactMatch: true }),
@@ -942,6 +966,7 @@ async function testT145uGeminiStreamThoughtsInstructionsAndCacheUsage() {
       messages: [{ role: "user", content: "Compute" }],
     });
     assert.equal(gemNonStreamRes.text, "ANSWER: 42");
+    assert.equal(gemNonStreamRes.reasoningBlock, true);
     assert.equal(gemNonStreamRes.usage?.reasoningTokens, 18);
 
     // Anthropic SSE cache -> merges message_start.message.usage + message_delta.usage
@@ -1194,10 +1219,10 @@ async function testOpenAiResponsesOutputAndGeminiBody() {
     scenario: "thinking", step: 2, variant: "thinking_high", caseSeed: "seed-aaa",
     protocol: "openaiChat", availableProtocols: ["openaiChat"],
   });
-  assert.notEqual(
+  assert.equal(
     thLow.request.messages[0].content,
     thHigh.request.messages[0].content,
-    "thinking step 1 and step 2 must have distinct prompts"
+    "low and high effort must solve the same puzzle"
   );
   assert.equal(thHigh.request.timeoutMs, 45_000);
   const oaiHighBody = buildHeadersAndBody(makeTarget("openaiChat"), "test-only", thHigh.request).body;

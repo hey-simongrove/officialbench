@@ -47,7 +47,7 @@ import {
 } from "./db";
 import { ApiError } from "./validation";
 
-export const CURRENT_METHOD_VERSION = "v3-relay-fidelity";
+export const CURRENT_METHOD_VERSION = "v4-paired-thinking";
 export const DEFAULT_LEASE_SECONDS = 120;
 export const DEFAULT_MAX_CONCURRENT_PER_STATION = 2;
 
@@ -266,8 +266,8 @@ export async function scheduleDueSlots(
     "tools",
     "structured",
     "cache",
+    "thinking",
   ];
-  const isThinkingDay = sh.weekday === 2 || sh.weekday === 5;
 
   const scenariosToSchedule: Array<{ scenario: Scenario; slotStart: string }> = [];
   if (opts.scenarios) {
@@ -283,9 +283,6 @@ export async function scheduleDueSlots(
     if (runDaily) {
       for (const sc of dailyScenarios) {
         scenariosToSchedule.push({ scenario: sc, slotStart: sh.dateStr });
-      }
-      if (isThinkingDay) {
-        scenariosToSchedule.push({ scenario: "thinking", slotStart: sh.dateStr });
       }
     }
   }

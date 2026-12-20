@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import type { ProtocolKey, Scenario } from "@ob/contracts/public";
 import { cacheReadResult } from "@ob/contracts/runner";
+import { getForcedThinkingEffort } from "./adapters";
 import type { AdapterRequest, AdapterResponse, ToolCallResult } from "./adapters";
 
 export interface BuiltCase {
@@ -560,9 +561,13 @@ export function buildScenarioCase(params: {
 
     case "thinking": {
       const effort = step === 1 ? "low" : "high";
-      const nSmall = 2 + seedNumber(`${caseSeed}:s:${step}`, 8);
-      const minutes = 2 + seedNumber(`${caseSeed}:m:${step}`, 9);
-      const nLarge = 20 + seedNumber(`${caseSeed}:l:${step}`, 180);
+      // Both levels use the same seeded task. Compare evidence, never reasoning text.
+      const start = 17 + seedNumber(`${caseSeed}:start`, 45);
+      const values = Array.from({ length: 7 }, (_, i) => 3 + seedNumber(`${caseSeed}:${i}`, 17));
+      let answer = start;
+      for (const v of values) {
+        answer = (answer % 2 === 0 ? answer / 2 + v : 3 * answer + v) % 101;
+      }
       return {
         request: {
           protocol,
@@ -574,23 +579,29 @@ export function buildScenarioCase(params: {
           messages: [
             {
               role: "user",
-              content: `Solve: If ${nSmall} machines make ${nSmall} widgets in ${minutes} minutes, how many minutes for ${nLarge} machines to make ${nLarge} widgets? Reply with MINUTES: <n>.`,
+              content: `Start x at ${start}. Process [${values.join(", ")}] in order. For each v, if x is even replace x with x/2 + v, otherwise with 3*x + v. After EACH step reduce x modulo 101. Return only ANSWER: <final integer>.`,
             },
           ],
         },
         evaluate: (res) => {
-          const expectedRe = new RegExp(`MINUTES:\\s*${minutes}\\b`, "i");
-          const passed = res.outcome === "ok" && expectedRe.test(res.text);
+          const match = res.text.trim().match(/(?:^|\n)\s*ANSWER:\s*(\d+)\s*$/i);
+          const passed = res.outcome === "ok" && !!match && Number(match[1]) === answer;
+          const actual = getForcedThinkingEffort() ?? effort;
+          const signal = (res.usage?.reasoningTokens ?? 0) > 0 || res.reasoningBlock === true;
+          const rejection = (res.httpCode === 400 || res.httpCode === 422) &&
+            /thinking|reasoning|effort|思考|推理/i.test(res.bodyHead ?? "") &&
+            /unsupported|not supported|does not support|unknown (field|parameter)|不支持/i.test(res.bodyHead ?? "");
           return {
             passed,
             checks: {
-              thinkingEffort: effort,
+              thinkingEffort: actual,
               reasoningTokens: res.usage?.reasoningTokens ?? null,
+              reasoningBlock: res.reasoningBlock === true,
+              effortRejected: rejection,
               answerCorrect: passed,
             },
-            summary: passed
-              ? `思考档位 ${effort} 完成`
-              : `思考档位 ${effort} 探测异常`,
+            summary: res.outcome !== "ok" ? `思考档位 ${actual} 请求失败`
+              : `思考档位 ${actual} · ${passed ? "答对" : "未答对"} · ${signal ? "有推理证据" : "证据不足"}`,
           };
         },
       };

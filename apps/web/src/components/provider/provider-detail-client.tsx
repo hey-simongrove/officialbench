@@ -1072,7 +1072,9 @@ export function ProviderDetailClient({
                       </span>
                     </div>
                     <p className="text-xs leading-relaxed text-muted-foreground">
-                      {item?.note || t.l2PendingNote}
+                      {item?.thinking
+                        ? fmt(dict.zones.thinkingDetail, { ...item.thinking })
+                        : item?.note || t.l2PendingNote}
                     </p>
                   </div>
                 </div>

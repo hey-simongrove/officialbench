@@ -209,7 +209,7 @@ export function computeStationOverallScore(params: {
   let capCount = 0;
   for (const o of observations) {
     for (const c of o.capabilities) {
-      if (c.status === "unmeasured") continue;
+      if (c.status === "unmeasured" || c.status === "inconclusive") continue;
       capCount++;
       if (c.status === "verified") capSum += 1;
       else if (c.status === "partial") capSum += 0.5;
@@ -672,13 +672,9 @@ function evaluateFidelityTask(
       if (step2?.outcome !== "ok") return null;
       return step2.checks?.toolBackfillPassed === true;
     }
-    case "thinking": {
-      const okSteps = steps.filter(
-        (r) => r.state === "finished" && r.outcome === "ok"
-      );
-      if (okSteps.length === 0) return null;
-      return okSteps.every((r) => r.checks?.answerCorrect === true);
-    }
+    case "thinking":
+      if (step1?.outcome !== "ok" || step2?.outcome !== "ok") return null;
+      return step1.checks?.answerCorrect === true && step2.checks?.answerCorrect === true;
     default:
       return null;
   }
@@ -727,6 +723,39 @@ export function computeFidelityScore(
   return {
     ...makeMetric(score, "measured", start30dIso, cutoffIso, totalTasks, totalTasks, totalTasks),
     macroPassRatePct: Math.round(rawAvg * 10000) / 100,
+  };
+}
+
+type ThinkingRun = Pick<RunRecord,
+  "run_id" | "task_id" | "scenario" | "step" | "state" | "outcome" |
+  "checks" | "usage" | "due_at" | "finished_at"
+>;
+
+export function computeThinkingCapability(runs: ThinkingRun[]): Capability {
+  const base = { key: "extendedThinking", protocol: "Extended Thinking" } as const;
+  const attempts = runs.filter((r) => r.scenario === "thinking" && r.state === "finished");
+  // Never combine steps from different probes, even when the new pair is incomplete.
+  const latest = attempts.sort((a, b) => b.due_at.localeCompare(a.due_at))[0];
+  if (!latest) {
+    return { ...base, status: "unmeasured", checkedAt: null, note: "未测", evidenceIds: [] };
+  }
+  const pair = attempts.filter((r) => r.task_id === latest.task_id);
+  const answered = pair.filter((r) => r.outcome === "ok");
+  const correct = answered.filter((r) => r.checks?.answerCorrect === true).length;
+  const evidence = answered.filter((r) =>
+    r.checks?.thinkingEffort === (r.step === 1 ? "low" : "high") &&
+    ((r.usage?.reasoningTokens ?? 0) > 0 || r.checks?.reasoningBlock === true)
+  ).length;
+  const rejected = pair.filter((r) => r.checks?.effortRejected === true).length;
+  const status = evidence === 2 && correct === 2 ? "verified"
+    : rejected === 2 ? "unsupported"
+    : evidence > 0 ? "partial" : "inconclusive";
+  return {
+    ...base, status,
+    checkedAt: latest.finished_at ?? latest.due_at,
+    note: `回复 ${answered.length}/2 · 答对 ${correct} 档 · 有推理证据 ${evidence}/2`,
+    thinking: { correct, answered: answered.length, evidence },
+    evidenceIds: pair.map((r) => r.run_id),
   };
 }
 
@@ -880,33 +909,7 @@ function computeCapabilities(
     });
   }
 
-  // Extended Thinking (only grade valid model responses; 503/timeout stay unmeasured)
-  const thinkRuns = relayFinished.filter((r) => r.scenario === "thinking");
-  const thinkOkRuns = thinkRuns.filter((r) => r.outcome === "ok");
-  if (thinkOkRuns.length === 0) {
-    caps.push({
-      key: "extendedThinking",
-      protocol: "Extended Thinking",
-      status: "unmeasured",
-      checkedAt: null,
-      note: "未测",
-      evidenceIds: [],
-    });
-  } else {
-    const ok = thinkOkRuns.filter((r) => r.checks?.answerCorrect === true);
-    const status = ok.length > 0 ? "verified" : "partial";
-    caps.push({
-      key: "extendedThinking",
-      protocol: "Extended Thinking",
-      status,
-      checkedAt: thinkOkRuns[0].finished_at ?? thinkOkRuns[0].due_at,
-      note:
-        status === "verified"
-          ? `低/高档位探测完成（${ok.length}/${thinkOkRuns.length}）`
-          : "思考档位观测异常",
-      evidenceIds: thinkOkRuns.slice(0, 5).map((r) => r.run_id),
-    });
-  }
+  caps.push(computeThinkingCapability(runs));
 
   // Streaming Smoothness (only grade valid model responses; 503/timeout stay unmeasured)
   const streamRuns = relayFinished.filter((r) => r.scenario === "stream");

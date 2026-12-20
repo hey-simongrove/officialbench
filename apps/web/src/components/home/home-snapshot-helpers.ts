@@ -496,6 +496,8 @@ export function formatCapabilityStatusShort(status: CapabilityStatus): string {
       return "未见命中";
     case "unsupported":
       return "不支持 / 未通过";
+    case "inconclusive":
+      return "证据不足";
     case "unmeasured":
       return "未测";
   }

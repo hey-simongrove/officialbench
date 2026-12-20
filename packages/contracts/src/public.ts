@@ -5,6 +5,7 @@ export type MetricStatus =
   | "unsupported";
 
 export type CapabilityStatus =
+  | "inconclusive"
   | "miss"
   | "verified"
   | "partial"
@@ -292,6 +293,7 @@ export interface Capability {
   checkedAt: string | null;
   note: string;
   evidenceIds: string[];
+  thinking?: { correct: number; answered: number; evidence: number };
   confirmedCacheHits?: number;
   cachedReadTokens?: number | null;
   speedupPct?: number | null;
@@ -410,6 +412,7 @@ export const METRIC_STATUS_LABELS: Record<MetricStatus, string> = {
 
 export const CAPABILITY_STATUS_LABELS: Record<CapabilityStatus, string> = {
   verified: "已验证",
+  inconclusive: "证据不足",
   miss: "未见命中",
   partial: "部分核验",
   unsupported: "已核验不支持",

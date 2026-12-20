@@ -63,6 +63,7 @@ export const es: Dictionary = {
       unsupported: "No soportado",
     },
     capability: {
+      inconclusive: "Sin evidencia suficiente",
       verified: "Verificado",
       miss: "Sin acierto",
       partial: "Parcial",
@@ -70,6 +71,7 @@ export const es: Dictionary = {
       unmeasured: "Sin medir",
     },
     capabilityShort: {
+      inconclusive: "Sin evidencia suficiente",
       verified: "Verificado",
       partial: "Parcial",
       miss: "Sin acierto",
@@ -418,7 +420,7 @@ export const es: Dictionary = {
     l2Group: "Requisitos de protocolo",
     filterCache: "Acierto Prompt Cache",
     filterAnthropic: "Anthropic Nativo",
-    filterThinking: "Extended Thinking",
+    filterThinking: "Ambos niveles verificados",
     filterTools: "Tool Calling verificado",
     filterStructured: "Strict JSON Schema",
     stabilityGroup: "Filtro de estabilidad",
@@ -441,7 +443,7 @@ export const es: Dictionary = {
     cacheSpeedup: " · TTFT {sign}{pct}%",
     cachePending: "Caché pendiente",
     capToolsPass: "Tools OK",
-    capThinkingPass: "Thinking OK",
+    capThinkingPass: "Ambos niveles verificados",
     collapseMore: "Ocultar los otros {count}",
     expandMore: "Mostrar {count} relays más ({total} total)",
     collapseFullTable: "Ocultar tabla completa",
@@ -507,7 +509,10 @@ export const es: Dictionary = {
     capToolsTitle: "Tool Calling",
     capToolsSub: "Llamadas paralelas a herramientas y validación de esquema",
     capThinkingTitle: "Razonamiento",
-    capThinkingSub: "Passthrough completo de Extended Thinking / Reasoning",
+    capPending: "Pendiente",
+    thinkingPairs: "{total} pares de sitio y modelo · Ambos correctos {correct} · Evidencia en ambos niveles {evidence} · Sin concluir {inconclusive}",
+    thinkingDetail: "Respuestas {answered}/2 · Aciertos {correct} · Evidencia {evidence}/2",
+    capThinkingSub: "Prueba diaria con el mismo problema en nivel bajo y alto. Ambos requieren acierto y evidencia de razonamiento. Solo cuentan los sitios evaluables.",
     capCacheTitle: "Caché",
     capCacheSub: "Proporción de relays con aciertos confirmados en ≥1 modelo",
     capCacheHitCount: "{hit}/{total} con acierto",
@@ -1092,9 +1097,8 @@ export const es: Dictionary = {
       {
         track: "Protocolos",
         scenario: "Caché y Razonamiento (cache / thinking)",
-        cadence: "1 par frío/caliente diario; martes y viernes nivel bajo/alto",
-        output:
-          "Verifica lecturas incrementales de caché y passthrough de razonamiento (excluido del TTFT)",
+        cadence: "Al incorporar el sitio y cada día, caché en frío y caliente y el mismo problema a dos niveles",
+        output: "Se comprueban las lecturas de caché, los aciertos y los tokens o indicadores de razonamiento. La falta de evidencia se indica aparte. No se deduce la potencia real ni se incluye esta prueba en TTFT.",
       },
       {
         track: "Fidelidad",

@@ -208,12 +208,15 @@ export function aggregateStationCapability(
     };
   }
 
-  const measuredItems = items.filter((x) => x.cap.status !== "unmeasured");
+  const measuredItems = items.filter(
+    ({ cap }) => cap.status !== "unmeasured" && cap.status !== "inconclusive"
+  );
   if (measuredItems.length === 0) {
+    const pending = items.find(({ cap }) => cap.status === "inconclusive") ?? items[0];
     return {
-      status: "unmeasured",
+      status: pending.cap.status,
       checkedAt: latestChecked,
-      note: items[0].cap.note,
+      note: pending.cap.note,
       items,
     };
   }

@@ -61,6 +61,7 @@ export const zhCn = {
       unsupported: "已核验不支持",
     },
     capability: {
+      inconclusive: "证据不足",
       verified: "已验证",
       miss: "未见命中",
       partial: "部分核验",
@@ -68,6 +69,7 @@ export const zhCn = {
       unmeasured: "未测",
     },
     capabilityShort: {
+      inconclusive: "证据不足",
       verified: "实测通过",
       partial: "部分支持",
       miss: "未见命中",
@@ -408,7 +410,7 @@ export const zhCn = {
     l2Group: "协议与工程门槛",
     filterCache: "Prompt Cache 命中",
     filterAnthropic: "Anthropic 原生协议",
-    filterThinking: "Thinking 推理透传",
+    filterThinking: "双档验证",
     filterTools: "工具调用通过",
     filterStructured: "Strict JSON Schema",
     stabilityGroup: "稳定性护栏",
@@ -431,7 +433,7 @@ export const zhCn = {
     cacheSpeedup: " · 首字 {sign}{pct}%",
     cachePending: "Cache 待测",
     capToolsPass: "工具调用通过",
-    capThinkingPass: "Thinking 透传",
+    capThinkingPass: "双档验证",
     collapseMore: "收起其余 {count} 家",
     expandMore: "展开其余 {count} 家中转站（共 {total} 家）",
     collapseFullTable: "收起完整实测数据表",
@@ -492,7 +494,10 @@ export const zhCn = {
     capToolsTitle: "工具调用",
     capToolsSub: "并行 Tool Calling 与 Schema 约束校验",
     capThinkingTitle: "思考推理",
-    capThinkingSub: "Extended Thinking / Reasoning 完整透传",
+    capPending: "待检测",
+    thinkingPairs: "{total} 组站点与模型 · 双档答对 {correct} · 双档有推理证据 {evidence} · 证据不足 {inconclusive}",
+    thinkingDetail: "回复 {answered}/2 · 答对 {correct} 档 · 推理证据 {evidence}/2",
+    capThinkingSub: "每天同题测低、高档，双档均答对且有推理证据才通过。仅统计可判定站点。",
     capCacheTitle: "缓存",
     capCacheSub: "按站统计至少一款模型有命中的比例，折扣另行核验",
     capCacheHitCount: "{hit}/{total} 站有命中",
@@ -1052,9 +1057,8 @@ export const zhCn = {
       {
         track: "协议与特性",
         scenario: "Prompt 缓存与思考档位（cache / thinking）",
-        cadence: "缓存每日 1 组冷暖配对；思考每周二、五测低/高档",
-        output:
-          "核验真实新增缓存读量与思考推理透传（思考场景不混入 TTFT 统计）",
+        cadence: "首次接入及每日各一次，缓存冷暖配对，思考低高档同题",
+        output: "分别核验缓存读量、答案和推理用量或协议标记。缺少证据单列，不据此断言真实算力。思考不计入首字延迟。",
       },
       {
         track: "保真确定性",
