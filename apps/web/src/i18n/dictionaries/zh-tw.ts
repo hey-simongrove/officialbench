@@ -1265,12 +1265,12 @@ export const zhTw: Dictionary = {
   degradation: {
     eyebrow: "官方模型品質漂移監測",
     title: "模型降質監控",
-    subtitle:
-      "追蹤當前啟用監測的官方旗艦模型漂移指數（Model Drift Index）與行為變化，並結合 OpenAI / Anthropic / Google 官方 Statuspage 交叉歸因，區分服務端故障與疑似模型暗降。",
-    vendorStatusTitle: "廠商官方 Statuspage 即時狀態（歸因源）",
-    vendorOperational: "運行正常",
+    subtitle: "對照模型漂移趨勢和推論 API 公告，排查模型表現變化。",
+    vendorStatusTitle: "推論 API 故障公告",
+    vendorOperational: "暫無相關公告",
     vendorIncident: "異常 / 故障",
-    vendorNoData: "暫未同步",
+    vendorNoData: "狀態未知",
+    vendorOther: "其他公告",
     vendorUnresolved: "{count} 個未解決事件",
     modelsTitle: "啟用監測模型漂移總覽",
     modelsHint:
@@ -1307,8 +1307,7 @@ export const zhTw: Dictionary = {
     eventFinding: "上游發現",
     sourceLink: "查看原文",
     attributionNote: "模型漂移與基準資料遵循 CC BY 4.0 協議，署名要求：",
-    statuspageNote:
-      "故障歸因來自 OpenAI / Anthropic / Google Cloud 官方 Statuspage 公開介面。",
+    statuspageNote: "OpenAI、Claude 取自官方狀態頁，Gemini API 由 TCPING.CN 轉述，不含 Vertex AI。僅與模型匹配的推論故障參與歸因。超過 30 分鐘未同步顯示未知。",
   },
   submit: {
     title: "站長入駐",

@@ -33,7 +33,7 @@ export function getDegradationConfig(): DegradationConfig {
       process.env.BENCHGECKO_POLL_CRON || "0 */6 * * *"
     ).trim(),
     statuspagePollCron: (
-      process.env.STATUSPAGE_POLL_CRON || "*/30 * * * *"
+      process.env.STATUSPAGE_POLL_CRON || "*/5 * * * *"
     ).trim(),
     driftDropThreshold: Number.isFinite(dropPts) && dropPts > 0 ? dropPts : 5.0,
     driftDropPctThreshold:

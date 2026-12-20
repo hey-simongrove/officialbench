@@ -317,7 +317,8 @@ CREATE TABLE vendor_statuspage_snapshots (
   unresolved_count INT NOT NULL DEFAULT 0,
   summary VARCHAR(255) NOT NULL DEFAULT '',
   updated_at DATETIME(6) NULL,
-  checked_at DATETIME(6) NOT NULL
+  checked_at DATETIME(6) NOT NULL,
+  api_scope JSON NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 CREATE TABLE station_submissions (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

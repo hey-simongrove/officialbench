@@ -1,4 +1,4 @@
-import { readPublicFeed } from "../public-feed";
+import { parseGemini, parseOfficial, type ApiScope, type Target } from "./status";
 import { getDegradationConfig } from "./config";
 
 export type StatusVendor = "openai" | "anthropic" | "google";
@@ -54,6 +54,7 @@ export interface BenchGeckoModelsResponse {
 export interface VendorStatusResult {
   vendor: StatusVendor;
   collectedAt?: Date;
+  scope?: ApiScope;
   indicator: string;
   unresolvedCount: number;
   summary: string;
@@ -167,122 +168,24 @@ export async function fetchBenchGeckoModels(
   };
 }
 
-const GOOGLE_AI_RE = /\b(vertex|gemini|generative|ai platform|model garden)\b/i;
-
-export async function fetchVendorStatuspage(
-  vendor: StatusVendor
-): Promise<VendorStatusResult> {
+export async function fetchVendorStatuspage(vendor: StatusVendor, models: Target[]): Promise<VendorStatusResult> {
+  if (vendor === "google") {
+    const res = await fetch("https://www.tcping.cn/status-history/api-gemini", {
+      redirect: "error",
+      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+      headers: { "user-agent": "OfficialBench-DegradationMonitor/1.0" },
+    });
+    if (!res.ok) throw Error(`Gemini feed HTTP ${res.status}`);
+    const html = await res.text();
+    return parseGemini(html, models, new Date());
+  }
   if (vendor === "anthropic") {
-    const [statusRes, incRes] = await Promise.all([
-      fetchJsonWithRetry<{
-        page?: { updated_at?: string };
-        status?: { indicator?: string; description?: string };
-      }>("https://status.anthropic.com/api/v2/status.json"),
-      fetchJsonWithRetry<{
-        incidents?: Array<{ name?: string; status?: string; impact?: string }>;
-      }>("https://status.anthropic.com/api/v2/incidents/unresolved.json"),
-    ]);
-    const incidents = Array.isArray(incRes.incidents) ? incRes.incidents : [];
-    const indicator = statusRes.status?.indicator || "none";
-    const summary =
-      incidents.length > 0
-        ? incidents
-            .slice(0, 2)
-            .map((i) => i.name || "Active incident")
-            .join("; ")
-        : statusRes.status?.description || "All Systems Operational";
-    return {
-      vendor,
-      indicator,
-      unresolvedCount: incidents.length,
-      summary: summary.slice(0, 250),
-      updatedAt: statusRes.page?.updated_at ?? null,
-    };
+    const page = await fetchJsonWithRetry("https://status.claude.com/api/v2/summary.json");
+    return parseOfficial(vendor, page, page, models, new Date());
   }
-
-  if (vendor === "openai") {
-    // OpenAI migrated off legacy incidents/unresolved.json (returns 404); summary.json exposes status + components.
-    const sumRes = await fetchJsonWithRetry<{
-      page?: { updated_at?: string };
-      status?: { indicator?: string; description?: string };
-      components?: Array<{ name?: string; status?: string }>;
-      incidents?: Array<{ name?: string }>;
-    }>("https://status.openai.com/api/v2/summary.json");
-    const degradedComponents = (sumRes.components ?? []).filter(
-      (c) => c.status && c.status !== "operational"
-    );
-    const incidents = Array.isArray(sumRes.incidents) ? sumRes.incidents : [];
-    const indicator =
-      sumRes.status?.indicator && sumRes.status.indicator !== "none"
-        ? sumRes.status.indicator
-        : degradedComponents.length > 0
-          ? "minor"
-          : "none";
-    const unresolvedCount = Math.max(incidents.length, degradedComponents.length);
-    const summary =
-      incidents.length > 0
-        ? incidents
-            .slice(0, 2)
-            .map((i) => i.name || "Active incident")
-            .join("; ")
-        : degradedComponents.length > 0
-          ? degradedComponents
-              .slice(0, 3)
-              .map((c) => `${c.name ?? "API"} (${c.status})`)
-              .join("; ")
-          : sumRes.status?.description || "All Systems Operational";
-    return {
-      vendor,
-      indicator,
-      unresolvedCount,
-      summary: summary.slice(0, 250),
-      updatedAt: sumRes.page?.updated_at ?? null,
-    };
-  }
-
-  // Google Cloud incidents.json: filter active (no `end`) Vertex AI / Gemini incidents
-  const feed = await readPublicFeed("google");
-  type GoogleIncidents = Array<{
-      end?: string | null;
-      modified?: string;
-      external_desc?: string;
-      service_name?: string;
-      affected_products?: Array<{ title?: string }>;
-      severity?: string;
-    }>;
-  const incidents: GoogleIncidents = feed?.data ?? await fetchJsonWithRetry<GoogleIncidents>(
-    "https://status.cloud.google.com/incidents.json"
-  );
-
-  const activeAi = (Array.isArray(incidents) ? incidents : []).filter((inc) => {
-    if (inc.end) return false;
-    const text = [
-      inc.service_name ?? "",
-      inc.external_desc ?? "",
-      ...(inc.affected_products ?? []).map((p) => p.title ?? ""),
-    ].join(" ");
-    return GOOGLE_AI_RE.test(text);
-  });
-
-  const indicator =
-    activeAi.length === 0
-      ? "none"
-      : activeAi.some((i) => i.severity === "high")
-        ? "major"
-        : "minor";
-  const summary =
-    activeAi.length > 0
-      ? activeAi
-          .slice(0, 2)
-          .map((i) => i.external_desc || i.service_name || "Vertex AI / Gemini incident")
-          .join("; ")
-      : "All Vertex AI / Gemini Systems Operational";
-  return {
-    vendor,
-    indicator,
-    collectedAt: feed?.collectedAt,
-    unresolvedCount: activeAi.length,
-    summary: summary.slice(0, 250),
-    updatedAt: activeAi[0]?.modified ?? null,
-  };
+  const [page, incidents] = await Promise.all([
+    fetchJsonWithRetry("https://status.openai.com/api/v2/summary.json"),
+    fetchJsonWithRetry("https://status.openai.com/api/v2/incidents.json"),
+  ]);
+  return parseOfficial(vendor, page, incidents, models, new Date());
 }

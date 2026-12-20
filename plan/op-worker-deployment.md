@@ -44,6 +44,8 @@
 
 - 按上海时间每小时一次 heartbeat，每天八类常规场景，周二和周五额外运行 thinking。按地区、站点、模型、场景和时段去重。首发 28 条有效关联，普通日计划 896 个任务，周二和周五 924 个任务。多步请求、前置步骤失败、复测及人工任务会影响实际调用与费用。
 - 首次只设置 CONTROL_SCENARIOS=heartbeat、CONTROL_AUTO_PUBLISH=0。检查所有心跳已入库、无重复领单、无无效凭证或系统故障。验证预览后手动发布第一份广州快照，移除两项限制。后续 Control 检查是否有更新结果，每个 UTC 小时最多自动发布一次。可用 C 端 /api/public/snapshot?region=cn-guangzhou 核对 snapshotId、asOf 与 stats。
-- 独立 Sync 串行执行。LLMStatus 当前状态约每 5 分钟，日报按 UTC 日期更新，OpenRouter 端点每 30 分钟，目录和 LiteLLM 价格约每天一次。每半小时检查三家厂商状态，每 6 小时更新 BenchGecko。均使用公开数据，不调用原厂付费模型。
-- [OP public feeds](../.github/workflows/ops-feeds.yml) 定时下载 Google Cloud 公开事件和 LiteLLM 价格，经[受限接收程序](../deploy/ops/feed.py)校验后原子替换。Google 公告只用于判断 Gemini 或 Vertex AI 是否涉及官方故障。缓存有效期分别为 1 小时和 26 小时，缺失或过期时尝试 HTTPS 直连。归因时不使用超过两小时的缓存。C 端独立读取最近成功记录，需结合采集时间判断时效。可手动运行此工作流刷新两份公开文件。
+- 独立 Sync 串行执行。LLMStatus 当前状态约每 5 分钟，日报按 UTC 日期更新，OpenRouter 端点每 30 分钟，目录和 LiteLLM 价格约每天一次。每 5 分钟检查 OpenAI 与 Claude 推理组件，每 10 分钟检查 Gemini API，每 6 小时更新 BenchGecko。均使用公开数据，不调用原厂付费模型。
+- [OP public feeds](../.github/workflows/ops-feeds.yml) 仅配送 LiteLLM 价格，UTC 02:12 和 02:42 计划执行，缓存 26 小时。失效后可直连或手动刷新。
+- 推理状态由广州 Sync 直连 OpenAI、Claude 官方状态页和 TCPING.CN 的 Gemini API 页面。仅关联适用的组件和模型。超过 30 分钟或缺少范围数据时显示未知。厂商客户端公告与推理故障分开。
+- Gemini 首次运行只在 Sync 的 StateDirectory 记录有效时段，48 小时后最近 288 个十分钟段中至少 274 个有效且本次校验通过才启用。查看 gemini-trial.json 与 Sync 日志。该来源不覆盖 Vertex AI。迁移顺序见 [数据库说明](../db/web-database.md)。
 - 监控 systemd 重启次数、队列最老任务年龄、incomplete、重复租约、快照时间、外部同步错误及费用。单一上游返回 403 或 503 时先在 OP 核实密钥分组和供应商可用性，避免无目的重复发单。排障只记录状态、计数和脱敏错误，禁止记录密钥、认证头或租约正文。

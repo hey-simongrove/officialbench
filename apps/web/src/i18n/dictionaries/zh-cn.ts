@@ -1263,12 +1263,12 @@ export const zhCn = {
   degradation: {
     eyebrow: "官方模型质量漂移监测",
     title: "模型降质监控",
-    subtitle:
-      "追踪当前启用监测的官方旗舰模型漂移指数（Model Drift Index）与行为变化，并结合 OpenAI / Anthropic / Google 官方 Statuspage 交叉归因，区分服务端故障与疑似模型暗降。",
-    vendorStatusTitle: "厂商官方 Statuspage 实时状态（归因源）",
-    vendorOperational: "运行正常",
+    subtitle: "对照模型漂移趋势和推理 API 公告，排查模型表现变化。",
+    vendorStatusTitle: "推理 API 故障公告",
+    vendorOperational: "暂无相关公告",
     vendorIncident: "异常 / 故障",
-    vendorNoData: "暂未同步",
+    vendorNoData: "状态未知",
+    vendorOther: "其他公告",
     vendorUnresolved: "{count} 个未解决事件",
     modelsTitle: "启用监测模型漂移总览",
     modelsHint:
@@ -1305,8 +1305,7 @@ export const zhCn = {
     eventFinding: "上游发现",
     sourceLink: "查看原文",
     attributionNote: "模型漂移与基准数据遵循 CC BY 4.0 协议，署名要求：",
-    statuspageNote:
-      "故障归因来自 OpenAI / Anthropic / Google Cloud 官方 Statuspage 公开接口。",
+    statuspageNote: "OpenAI、Claude 取自官方状态页，Gemini API 由 TCPING.CN 转述，不含 Vertex AI。仅与模型匹配的推理故障参与归因。超过 30 分钟未同步显示未知。",
   },
   submit: {
     title: "站长入驻",

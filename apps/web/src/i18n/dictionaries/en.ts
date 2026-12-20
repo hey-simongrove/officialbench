@@ -1323,12 +1323,12 @@ export const en: Dictionary = {
   degradation: {
     eyebrow: "Official Model Quality Drift",
     title: "Model Degradation Monitor",
-    subtitle:
-      "Tracks Model Drift Index and behavioral shifts across enabled flagship models, cross-referenced with OpenAI, Anthropic, and Google official Statuspages to separate serving outages from suspected model degradation.",
-    vendorStatusTitle: "Official Vendor Statuspage (Attribution Source)",
-    vendorOperational: "Operational",
+    subtitle: "Compare model drift with inference API incidents.",
+    vendorStatusTitle: "Inference API incidents",
+    vendorOperational: "No relevant reports",
     vendorIncident: "Incident / Degraded",
-    vendorNoData: "Not synced",
+    vendorNoData: "Status unknown",
+    vendorOther: "Other notices",
     vendorUnresolved: "{count} unresolved",
     modelsTitle: "Monitored Models Drift Overview",
     modelsHint:
@@ -1365,8 +1365,7 @@ export const en: Dictionary = {
     eventFinding: "Upstream Finding",
     sourceLink: "View source",
     attributionNote: "Model drift and benchmark data licensed under CC BY 4.0:",
-    statuspageNote:
-      "Outage attribution sourced from official OpenAI, Anthropic, and Google Cloud Statuspage feeds.",
+    statuspageNote: "OpenAI and Claude use official status pages. TCPING.CN reports Gemini API incidents, excluding Vertex AI. Only matching incidents affect model attribution. Data expires after 30 minutes.",
   },
   submit: {
     title: "Operator onboarding",

@@ -98,7 +98,7 @@ export function ModelDegradationSection({
   const vendorStatus = overview?.vendorStatus ?? null;
   const vendorHasOutage =
     vendorStatus !== null &&
-    (vendorStatus.indicator !== "none" || vendorStatus.unresolvedCount > 0);
+    vendorStatus.unresolvedCount > 0;
 
   const renderHealthBadge = () => {
     if (healthStatus === "healthy") {
@@ -128,7 +128,7 @@ export function ModelDegradationSection({
     return (
       <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
         <Clock className="h-3 w-3" />
-        {t.statusUntracked}
+        {healthStatus === "unknown" ? t.vendorNoData : t.statusUntracked}
       </span>
     );
   };
@@ -291,7 +291,8 @@ export function ModelDegradationSection({
             )}
           </div>
           <div className="text-[11px] text-muted-foreground truncate">
-            {vendorStatus?.summary || t.vendorNoData}
+            {vendorStatus?.summary || (overview?.vendorKey === "google" ? "TCPING.CN" : overview?.vendor)}
+            {vendorStatus?.collectedAt && " · " + new Date(vendorStatus.collectedAt).toISOString().slice(0, 16).replace("T", " ") + " UTC"}
           </div>
         </Card>
       </div>

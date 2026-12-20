@@ -1324,12 +1324,12 @@ export const es: Dictionary = {
   degradation: {
     eyebrow: "Monitor de Deriva en Modelos Oficiales",
     title: "Monitor de Degradación de Modelos",
-    subtitle:
-      "Rastrea el Model Drift Index y cambios de comportamiento en los modelos oficiales habilitados, cruzando los Statuspage oficiales de OpenAI, Anthropic y Google para separar caídas del servicio de posibles degradaciones.",
-    vendorStatusTitle: "Statuspage Oficial de Proveedores (Atribución)",
-    vendorOperational: "Operativo",
+    subtitle: "Compara la evolución del modelo con los incidentes de las API de inferencia.",
+    vendorStatusTitle: "Incidentes de las API de inferencia",
+    vendorOperational: "Sin avisos relevantes",
     vendorIncident: "Incidente / Degradado",
-    vendorNoData: "Sin sincronizar",
+    vendorNoData: "Estado desconocido",
+    vendorOther: "Otros avisos",
     vendorUnresolved: "{count} sin resolver",
     modelsTitle: "Resumen de Deriva por Modelo",
     modelsHint:
@@ -1366,8 +1366,7 @@ export const es: Dictionary = {
     eventFinding: "Hallazgo Externo",
     sourceLink: "Ver fuente",
     attributionNote: "Datos de deriva y benchmarks bajo licencia CC BY 4.0:",
-    statuspageNote:
-      "Atribución de incidentes obtenida de los feeds oficiales de Statuspage de OpenAI, Anthropic y Google Cloud.",
+    statuspageNote: "OpenAI y Claude usan sus páginas oficiales. TCPING.CN informa sobre Gemini API, sin Vertex AI. Solo se atribuyen incidentes aplicables al modelo. Los datos caducan en 30 minutos.",
   },
   submit: {
     title: "Registro de operadores",

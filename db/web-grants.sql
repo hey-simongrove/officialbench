@@ -16,7 +16,7 @@ GRANT SELECT (id, subject_key, model_id, source, upstream_model_key, upstream_pr
 GRANT SELECT (upstream_model_key, lab, display_name, input_usd_per_1m, output_usd_per_1m,
               blended_usd_per_1m, artificial_analysis, collected_at, source)
   ON officialbench.external_benchmark_peers TO 'ob_web'@'VPS_EGRESS_IP';
-GRANT SELECT (vendor, indicator, unresolved_count, summary, updated_at)
+GRANT SELECT (vendor, indicator, unresolved_count, summary, updated_at, checked_at, api_scope)
   ON officialbench.vendor_statuspage_snapshots TO 'ob_web'@'VPS_EGRESS_IP';
 GRANT SELECT (id, model_id, drift_score, bench_avg_score, bench_rank, drift_status,
               flipped_answers, refusals, run_date, as_of, collected_at)

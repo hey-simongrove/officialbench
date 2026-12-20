@@ -2,7 +2,7 @@ name: OP public feeds
 on:
   workflow_dispatch:
   schedule:
-    - cron: '12,42 * * * *'
+    - cron: '12,42 2 * * *'
 permissions: {}
 jobs:
   refresh:
@@ -11,7 +11,7 @@ jobs:
     environment: op-production
     timeout-minutes: 5
     steps:
-      - name: Refresh public vendor files
+      - name: Refresh LiteLLM pricing
         env:
           HOST: ${{ secrets.VPS_HOST }}
           KEY: ${{ secrets.FEED_KEY }}
@@ -24,7 +24,4 @@ jobs:
           printf '%s\n' "$KNOWN" >known_hosts
           unset KEY KNOWN
           remote=(ssh -i key -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=2 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts -o HostKeyAlias=ob-ops ob-feed@"$HOST")
-          curl --max-time 45 --retry 2 -fsS https://status.cloud.google.com/incidents.json | gzip | "${remote[@]}" google
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch || "$(date -u +%H)" == 02 ]]; then
-            curl --max-time 45 --retry 2 -fsS https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json | gzip | "${remote[@]}" litellm
-          fi
+          curl --max-time 45 --retry 2 -fsS https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json | gzip | "${remote[@]}" litellm

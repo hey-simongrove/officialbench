@@ -35,3 +35,7 @@ C 端只使用一个专用账号 `ob_web` 和一个 [mysql2 连接池](../packag
 CI 在临时 MySQL 8.4 上执行 [授权测试](../scripts/test-web-grants.ts)，验证前五次成功、第六次受限、进度查询及七项越权拒绝。只在测试库运行写入测试。生产先核对 SHOW GRANTS，再用快照和监控读接口、随机无效查询凭证验证。新库的 snapshot_head 允许为空，详见[首发流程](../plan/web-deployment.md)。
 
 参考 [MySQL 列权限](https://dev.mysql.com/doc/refman/8.4/en/grant.html) 和 [腾讯云 MySQL SSL](https://cloud.tencent.cn/document/product/236/76511)。
+
+## API 公告范围升级
+
+已有实例先执行 [增量迁移](migrate-api-scope.sql)，将模板来源替换为已有 Web 账号的来源。新库使用 schema.sql 和完整列授权。Web 仅增加读取厂商状态表的 checked_at 与 api_scope，后者保存脱敏的组件公告和匹配模型 ID。旧行没有范围信息，读取时跳过。先升级读取端再发布 Sync，回退应用时保留新增可空列。

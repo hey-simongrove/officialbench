@@ -37,13 +37,13 @@ interface DegradationMonitorClientProps {
 const VENDOR_LABELS: Record<string, string> = {
   openai: "OpenAI",
   anthropic: "Anthropic",
-  google: "Google (Vertex AI / Gemini)",
+  google: "Gemini API · TCPING.CN",
 };
 
 const VENDOR_STATUS_URLS: Record<string, string> = {
   openai: "https://status.openai.com",
-  anthropic: "https://status.anthropic.com",
-  google: "https://status.cloud.google.com",
+  anthropic: "https://status.claude.com",
+  google: "https://www.tcping.cn/status-history/api-gemini",
 };
 
 function round2(n: number): number {
@@ -131,7 +131,7 @@ export function DegradationMonitorClient({
     return (
       <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
         <Clock className="h-3 w-3" />
-        {t.statusUntracked}
+        {status === "unknown" ? t.vendorNoData : t.statusUntracked}
       </span>
     );
   };
@@ -243,11 +243,12 @@ export function DegradationMonitorClient({
           <Activity className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
           <span>{t.vendorStatusTitle}</span>
         </h2>
+        <p className="text-xs text-muted-foreground">{t.statuspageNote}</p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {vendorCards.map((vc) => {
             const hasOutage =
               vc.status !== null &&
-              (vc.status.indicator !== "none" || vc.status.unresolvedCount > 0);
+              vc.status.unresolvedCount > 0;
             return (
               <a
                 key={vc.vendor}
@@ -284,7 +285,15 @@ export function DegradationMonitorClient({
                   )}
                 </div>
                 <p className="text-[11px] leading-snug text-muted-foreground line-clamp-2">
-                  {vc.status?.summary || t.vendorNoData}
+                  {vc.status?.summary}
+                </p>
+                {vc.status?.scope?.notice && (
+                  <p className="text-[11px] leading-snug text-muted-foreground">
+                    {t.vendorOther} · {vc.status.scope.notice}
+                  </p>
+                )}
+                <p className="text-[11px] text-muted-foreground">
+                  {vc.status?.collectedAt && new Date(vc.status.collectedAt).toISOString().slice(0, 16).replace("T", " ") + " UTC"}
                 </p>
               </a>
             );

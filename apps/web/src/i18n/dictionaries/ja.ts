@@ -1288,12 +1288,12 @@ export const ja: Dictionary = {
   degradation: {
     eyebrow: "公式モデル品質ドリフト監視",
     title: "モデル劣化監視",
-    subtitle:
-      "計測有効な公式フラッグシップモデルのドリフト指数（Model Drift Index）と挙動変化を追跡し、OpenAI / Anthropic / Google 公式 Statuspage と突合して障害と品質劣化を切り分けます。",
-    vendorStatusTitle: "公式 Statuspage リアルタイム状況（切り分けソース）",
-    vendorOperational: "正常稼働",
+    subtitle: "モデルのドリフトと推論 API の障害情報を照合します。",
+    vendorStatusTitle: "推論 API の障害情報",
+    vendorOperational: "該当する報告なし",
     vendorIncident: "障害・低下中",
-    vendorNoData: "未同期",
+    vendorNoData: "状態不明",
+    vendorOther: "その他のお知らせ",
     vendorUnresolved: "未解決 {count} 件",
     modelsTitle: "監視対象モデルのドリフト一覧",
     modelsHint:
@@ -1331,8 +1331,7 @@ export const ja: Dictionary = {
     sourceLink: "詳細を見る",
     attributionNote:
       "モデルドリフトおよびベンチマークデータは CC BY 4.0 に準拠：",
-    statuspageNote:
-      "障害切り分けは OpenAI / Anthropic / Google Cloud 公式 Statuspage 公開 JSON を参照しています。",
+    statuspageNote: "OpenAI と Claude は公式情報、Gemini API は TCPING.CN 経由の情報です。Vertex AI は対象外です。該当モデルの障害のみ反映し、30 分経過後は状態不明とします。",
   },
   submit: {
     title: "運営者掲載申請",

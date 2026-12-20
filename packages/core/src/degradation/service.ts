@@ -1,3 +1,5 @@
+import { fresh, statusForModel, type ApiScope } from "./status";
+import { allowGeminiPublication } from "./gemini-trial";
 import type { RowDataPacket } from "mysql2/promise";
 import { execSql, fromMysqlUtc, parseJsonCol, queryRows, toMysqlUtc } from "../db";
 import {
@@ -44,6 +46,7 @@ export interface ModelDegradationOverviewItem {
   runDate: string | null;
   asOf: string | null;
   healthStatus:
+    | "unknown"
     | "healthy"
     | "suspected_degradation"
     | "serving_outage"
@@ -133,14 +136,14 @@ async function upsertVendorStatus(
 
   await execSql(
     `INSERT INTO vendor_statuspage_snapshots
-      (vendor, indicator, unresolved_count, summary, updated_at, checked_at)
-     VALUES (?, ?, ?, ?, ?, ?)
+      (vendor, indicator, unresolved_count, summary, updated_at, checked_at, api_scope)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE
        indicator = VALUES(indicator),
        unresolved_count = VALUES(unresolved_count),
        summary = VALUES(summary),
        updated_at = VALUES(updated_at),
-       checked_at = VALUES(checked_at)`,
+       checked_at = VALUES(checked_at), api_scope = VALUES(api_scope)`,
     [
       status.vendor,
       status.indicator,
@@ -148,12 +151,15 @@ async function upsertVendorStatus(
       status.summary.slice(0, 255),
       updatedSql,
       toMysqlUtc(checkedAt),
+      JSON.stringify(status.scope),
     ]
   );
 }
 
 export async function syncOfficialStatuspages(
-  now: Date = new Date()
+  now: Date = new Date(),
+  includeGoogle = true,
+  includeOfficial = true
 ): Promise<Map<StatusVendor, VendorStatusResult>> {
   const enabled = await loadEnabledModelsForDegradation();
   const vendors = Array.from(
@@ -167,7 +173,9 @@ export async function syncOfficialStatuspages(
 
   for (const vendor of vendors) {
     try {
-      const status = await fetchVendorStatuspage(vendor);
+      if (vendor === "google" ? !includeGoogle : !includeOfficial) continue;
+      const status = await fetchVendorStatuspage(vendor, enabled.filter(m => m.vendorKey === vendor));
+      if (vendor === "google" && !allowGeminiPublication(now)) continue;
       await upsertVendorStatus(status, status.collectedAt ?? now);
       results.set(vendor, status);
     } catch (err) {
@@ -180,7 +188,7 @@ export async function syncOfficialStatuspages(
   return results;
 }
 
-async function loadCachedVendorStatuses(forAttribution = false): Promise<
+async function loadCachedVendorStatuses(): Promise<
   Map<StatusVendor, VendorStatusResult>
 > {
   const rows = await queryRows<
@@ -190,16 +198,21 @@ async function loadCachedVendorStatuses(forAttribution = false): Promise<
       unresolved_count: number;
       summary: string;
       updated_at: Date | string | null;
+      checked_at: Date;
+      api_scope: unknown;
     }
   >(
-    `SELECT vendor, indicator, unresolved_count, summary, updated_at
-     FROM vendor_statuspage_snapshots
-     ${forAttribution ? "WHERE checked_at >= UTC_TIMESTAMP() - INTERVAL 2 HOUR" : ""}`
+    `SELECT vendor, indicator, unresolved_count, summary, updated_at, checked_at, api_scope
+     FROM vendor_statuspage_snapshots WHERE api_scope IS NOT NULL`
   );
   const map = new Map<StatusVendor, VendorStatusResult>();
+  const now = new Date();
   for (const r of rows) {
+    const scope = parseJsonCol<ApiScope | null>(r.api_scope, null);
+    const collectedAt = new Date(r.checked_at);
+    if (!scope || !Array.isArray(scope.issues) || !fresh(collectedAt, now)) continue;
     map.set(r.vendor, {
-      vendor: r.vendor,
+      vendor: r.vendor, scope, collectedAt,
       indicator: r.indicator,
       unresolvedCount: Number(r.unresolved_count) || 0,
       summary: r.summary,
@@ -432,7 +445,7 @@ export async function syncBenchGeckoDegradation(
   let snapshotsWritten = 0;
   let snapshotsSkippedDuplicate = 0;
   let eventsCreated = 0;
-  const freshStatusCache = new Map<StatusVendor, VendorStatusResult>();
+  const freshStatusCache = await loadCachedVendorStatuses();
 
   for (const target of enabled) {
     const drift = driftBySlug.get(target.slug) ?? null;
@@ -508,60 +521,22 @@ export async function syncBenchGeckoDegradation(
       );
     }
 
-    // Real-time Statuspage cross-attribution only when a drop is detected
-    if (batchInput.driftScore !== null && recentScores.length > 0) {
-      const prelim = evaluateDriftDrop({
-        modelId: target.id,
-        modelName: target.displayName,
-        vendor: target.vendor,
-        driftScore: batchInput.driftScore,
-        recentScores,
-        thresholdPoints: cfg.driftDropThreshold,
-        thresholdPct: cfg.driftDropPctThreshold,
-        statuspage: null,
-        runDate: batchInput.runDate,
-        sourceUrl: drift?.model_url ?? "https://benchgecko.ai/gecko-tests/model-drift-index",
-      });
-
-      if (prelim) {
-        let vendorStatus: VendorStatusResult | null = null;
-        if (target.vendorKey) {
-          if (freshStatusCache.has(target.vendorKey)) {
-            vendorStatus = freshStatusCache.get(target.vendorKey) ?? null;
-          } else {
-            try {
-              vendorStatus = await fetchVendorStatuspage(target.vendorKey);
-              await upsertVendorStatus(vendorStatus, vendorStatus.collectedAt ?? now);
-              freshStatusCache.set(target.vendorKey, vendorStatus);
-            } catch (err) {
-              console.error(
-                `[degradation:attribution] live statuspage check failed for ${target.vendorKey}:`,
-                err instanceof Error ? err.message : err
-              );
-              const cached = await loadCachedVendorStatuses(true);
-              vendorStatus = cached.get(target.vendorKey) ?? null;
-            }
-          }
-        }
-
-        const attributed = evaluateDriftDrop({
-          modelId: target.id,
-          modelName: target.displayName,
-          vendor: target.vendor,
-          driftScore: batchInput.driftScore,
-          recentScores,
-          thresholdPoints: cfg.driftDropThreshold,
-          thresholdPct: cfg.driftDropPctThreshold,
-          statuspage: vendorStatus,
-          runDate: batchInput.runDate,
-          sourceUrl: drift?.model_url ?? "https://benchgecko.ai/gecko-tests/model-drift-index",
-        });
-
-        if (attributed && (await insertDegradationEvent(attributed, now))) {
-          eventsCreated++;
-        }
-      }
-    }
+    // A current incident cannot explain a historical benchmark batch.
+    const status = target.vendorKey ? freshStatusCache.get(target.vendorKey) : null;
+    const sameDay = status?.collectedAt?.toISOString().slice(0, 10) === batchInput.runDate;
+    const attributed = evaluateDriftDrop({
+      modelId: target.id,
+      modelName: target.displayName,
+      vendor: target.vendor,
+      driftScore: batchInput.driftScore,
+      recentScores,
+      thresholdPoints: cfg.driftDropThreshold,
+      thresholdPct: cfg.driftDropPctThreshold,
+      statuspage: status && sameDay ? statusForModel(status, target.id) : null,
+      runDate: batchInput.runDate,
+      sourceUrl: drift?.model_url ?? "https://benchgecko.ai/gecko-tests/model-drift-index",
+    });
+    if (attributed && (await insertDegradationEvent(attributed, now))) eventsCreated++;
   }
 
   // Filter and store new Findings for enabled models only
@@ -611,8 +586,10 @@ export async function runScheduledDegradationSync(
     return false;
   };
 
-  if (due(cfg.statuspagePollCron)) {
-    const res = await syncOfficialStatuspages(now);
+  const official = due(cfg.statuspagePollCron);
+  const google = due("*/10 * * * *");
+  if (official || google) {
+    const res = await syncOfficialStatuspages(now, google, official);
     statuspagesChecked = res.size;
   }
 
@@ -710,7 +687,7 @@ export async function getDegradationModelsOverview(): Promise<{
         ? Math.round(((latestDrift - baselineScore) / baselineScore) * 10000) / 100
         : null;
 
-    const vendorStatus = m.vendorKey ? vendorMap.get(m.vendorKey) ?? null : null;
+    const vendorStatus = m.vendorKey ? statusForModel(vendorMap.get(m.vendorKey), m.id) : null;
     const recentAlert = latestAlertByModel.get(m.id);
 
     let healthStatus: ModelDegradationOverviewItem["healthStatus"] = "untracked";
@@ -718,6 +695,8 @@ export async function getDegradationModelsOverview(): Promise<{
       healthStatus = "serving_outage";
     } else if (recentAlert === "SUSPECTED_DEGRADATION") {
       healthStatus = "suspected_degradation";
+    } else if (m.vendorKey && !vendorStatus) {
+      healthStatus = "unknown";
     } else if (latestDrift !== null) {
       healthStatus = "healthy";
     }

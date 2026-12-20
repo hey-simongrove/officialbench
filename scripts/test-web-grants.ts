@@ -1,4 +1,5 @@
 // Only run against the disposable CI MySQL service.
+import { getDegradationModelsOverview } from "@ob/core/degradation";
 import assert from "node:assert/strict";
 import { closePool, getPool } from "@ob/core/db";
 import { insertSubmission, lookupSubmission, parseSubmission } from "@ob/core/submission-db";
@@ -8,6 +9,7 @@ async function main() {
   assert.equal(process.env.DATABASE_URL, "mysql://ob_web@127.0.0.1:3306/officialbench");
   await loadLatestModelProfilesFromDb(["demo"]);
   await loadBenchmarkPeersFromDb();
+  await getDegradationModelsOverview();
   const input = parseSubmission({
     siteName: "demo", websiteUrl: "https://example.org", apiTypes: ["Gemini"],
     email: "demo@example.org", turnstileToken: "ci"

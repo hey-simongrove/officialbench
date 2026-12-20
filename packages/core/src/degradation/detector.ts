@@ -81,7 +81,7 @@ export function isDuplicateBatch(
 
 export function isVendorOutage(status: VendorStatusResult | null | undefined): boolean {
   if (!status) return false;
-  return status.indicator !== "none" || status.unresolvedCount > 0;
+  return ["minor", "major", "critical"].includes(status.indicator) && status.unresolvedCount > 0;
 }
 
 export function evaluateDriftDrop(params: {
@@ -134,18 +134,18 @@ export function evaluateDriftDrop(params: {
     modelId,
     vendor,
     title: outage
-      ? `${modelName} 漂移分下降（归因：官方服务端故障）`
+      ? `${modelName} 漂移分下降（同期出现推理 API 故障）`
       : `${modelName} 疑似模型降质（-${dropPoints.toFixed(1)} 分 / -${dropPct.toFixed(1)}%）`,
     summary: outage
-      ? `漂移分由近 ${validHistory.length} 次均值 ${baseline.toFixed(1)} 降至 ${driftScore.toFixed(1)}，同期官方状态异常：${statuspage?.summary ?? "Active incident"}`
-      : `漂移分由近 ${validHistory.length} 次均值 ${baseline.toFixed(1)} 降至 ${driftScore.toFixed(1)}（跌幅 ${dropPct.toFixed(1)}%），同期厂商官方 Statuspage 无未解决故障。`,
+      ? `漂移分由近 ${validHistory.length} 次均值 ${baseline.toFixed(1)} 降至 ${driftScore.toFixed(1)}，同期推理 API 公告：${statuspage?.summary ?? "Active incident"}`
+      : `漂移分由近 ${validHistory.length} 次均值 ${baseline.toFixed(1)} 降至 ${driftScore.toFixed(1)}（跌幅 ${dropPct.toFixed(1)}%），${statuspage ? "暂无匹配该模型的推理故障公告" : "同期 API 公告信息不足，原因待核实"}。`,
     sourceUrl,
     driftScore,
     baselineScore: Math.round(baseline * 100) / 100,
     dropPoints,
     dropPct,
-    statuspageIndicator: statuspage?.indicator ?? "none",
-    statuspageSummary: statuspage?.summary ?? "All Systems Operational",
+    statuspageIndicator: statuspage?.indicator ?? null,
+    statuspageSummary: statuspage?.summary || null,
   };
 }
 
