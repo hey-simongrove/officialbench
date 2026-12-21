@@ -21,7 +21,7 @@
 - [Nginx](../deploy/ops/nginx.conf) 的 3210 管理入口、3213 Runner 入口和 OP 蓝绿槽 3211、3212 仅监听环回地址。管理入口拒绝内部健康检查和 Runner 路由，覆盖 Host 和代理头，登录限速，动态响应禁止缓存。浏览器写操作要求精确匹配 OP_ORIGIN。
 - 管理员由独立初始化通道使用 [create-admin](../scripts/create-admin.ts) 创建。密码仅保存带盐 scrypt 哈希。Cookie 使用 Secure、HttpOnly、SameSite=Strict，12 小时过期。当前为单管理员设计，更新管理员后清理现有会话。密钥字段只返回掩码，保留掩码表示不修改，完整替换则更新，清空表示移除单独配置。模型移除后可能继承厂商或站点主密钥。
 - 系统级 systemd 从 /etc/officialbench 加载四份 0600 环境文件，按服务用户隔离。MySQL 运行账号要求 SSL、限定来源，并校验实例 CA。授权见 [表级 SQL](../db/op-worker-grants.sql)。不把本地 DBA 连接交给服务、GitHub 或构建任务。主密钥及版本必须与生产密文一致。服务器管理员可读取这些文件，进程隔离无法消除整机失陷的风险。
-- 服务器管理密钥、发布密钥、探测开关密钥和公开文件接收密钥用途分开。验证独立救援登录后应轮换曾分享过的主机密码和管理台密码，并收紧公网 SSH 密码登录。
+- SSH 只接受公钥，禁用口令、键盘交互和转发。用 AllowUsers 限制 root 来源为管理 Mac 的 Tailscale IPv4 和 IPv6。管理、探测开关、发布和价格配送分别使用独立密钥，后三者只能执行指定命令。确认控制台救援可用后轮换曾分享的口令。
 
 | 进程 | 运行配置与权限 |
 | --- | --- |
@@ -39,6 +39,13 @@
 5. 回滚时在相同工作流选 rollback，或执行 `gh workflow run ops-production.yml --ref main -f operation=rollback`。切回上一槽，已发出的探测、费用与数据库写入不会撤回。数据库变更应先单独上线兼容前后两版的迁移。单机蓝绿发布不覆盖主机、网络或数据库故障。
 
 主机初始化须提前安装 Nginx、Node 26、Python 3.13、rdiff、Tailscale 和 systemd，准备受限服务用户、数据库 CA、环境文件、主机指纹和独立密钥。主机配置脚本见 [install.sh](../deploy/ops/install.sh)。系统服务、强制命令或代理配置变更由管理通道单独安装，不由应用 CI 覆盖。部署和公开同步分别使用独立的受限 SSH 密钥，均不授予交互式 shell。
+
+## SSH 防火墙与发布链路迁移
+
+1. 先验证私网管理密钥，保留原连接并设置限时自动撤回。用 `sshd -t`、`sshd -T` 和 `nft -c -f` 核对配置，加载本项目独立规则并重载 SSH。新开管理连接，确认探测控制和私网 HTTPS 正常。移除公网 HTTP 和 Ping 放行，保留必要的网络错误反馈。两条 GitHub 工作流迁移完成前保留 TCP 22。
+2. 给 [Tailscale 临时执行器](https://tailscale.com/docs/integrations/github/github-action) 配置专用 `tag:ob-ci`，仅允许访问目标节点 TCP 22。核对已有通配授权，测试执行器无法访问管理台或其他设备。建立仅有 Auth Keys Write 的联合身份，准确匹配 GitHub 签发方和仓库的 op-production 环境主体。通过 GitHub OIDC 设置核实主体是否带数字 ID，生产环境只允许 main。
+3. 在 op-production 设置 Secret `TS_AUDIENCE`，将 `VPS_HOST` 改为目标 Tailscale IPv4，最后设置变量 `TS_CLIENT_ID`。过渡期该变量为空时沿用原 SSH 路由。启用后要求目的路由经过 tailscale0，连接失败即停止。保留主机指纹和独立 SSH 密钥，禁止写入长期 Tailscale 管理令牌。
+4. 执行 `gh workflow run ops-production.yml --ref main -f operation=verify` 读取发布签名，再执行 `gh workflow run ops-feeds.yml --ref main` 刷新价格文件。核对 SSH 来源、更新时刻，完成兼容版本的发布、回滚和切回，确认控制台救援可用。先在主机限制 TCP 22 仅允许私网，再移除云侧公网 22 放行，复测全部通道。保留 Tailscale 出站连接。
 
 ## 调度与验收
 
