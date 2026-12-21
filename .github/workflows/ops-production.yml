@@ -33,7 +33,6 @@ jobs:
         with:
           name: ops-${{ needs.build.outputs.release }}
       - name: Connect the ephemeral Tailscale runner
-        if: vars.TS_CLIENT_ID != ''
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
           oauth-client-id: ${{ vars.TS_CLIENT_ID }}
@@ -45,7 +44,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HOST: ${{ secrets.VPS_HOST }}
-          PRIVATE: ${{ vars.TS_CLIENT_ID != '' }}
           KEY: ${{ secrets.VPS_SSH_KEY }}
           KNOWN: ${{ secrets.VPS_KNOWN_HOSTS }}
           OP: ${{ inputs.operation }}
@@ -53,9 +51,7 @@ jobs:
           DIGEST: ${{ needs.build.outputs.digest }}
         run: |
           set -eo pipefail
-          if [[ "$PRIVATE" == true ]]; then
-            ip -4 route get "$HOST" | grep -qw tailscale0
-          fi
+          ip -4 route get "$HOST" | grep -qw tailscale0
           umask 077
           trap 'rm -f key known_hosts' EXIT
           printf '%s\n' "$KEY" >key

@@ -44,7 +44,7 @@
 
 1. 先验证私网管理密钥，保留原连接并设置限时自动撤回。用 `sshd -t`、`sshd -T` 和 `nft -c -f` 核对配置，加载本项目独立规则并重载 SSH。新开管理连接，确认探测控制和私网 HTTPS 正常。移除公网 HTTP 和 Ping 放行，保留必要的网络错误反馈。两条 GitHub 工作流迁移完成前保留 TCP 22。
 2. 给 [Tailscale 临时执行器](https://tailscale.com/docs/integrations/github/github-action) 配置专用 `tag:ob-ci`，仅允许访问目标节点 TCP 22。核对已有通配授权，测试执行器无法访问管理台或其他设备。建立仅有 Auth Keys Write 的联合身份，准确匹配 GitHub 签发方和仓库的 op-production 环境主体。通过 GitHub OIDC 设置核实主体是否带数字 ID，生产环境只允许 main。
-3. 在 op-production 设置 Secret `TS_AUDIENCE`，将 `VPS_HOST` 改为目标 Tailscale IPv4，最后设置变量 `TS_CLIENT_ID`。过渡期该变量为空时沿用原 SSH 路由。启用后要求目的路由经过 tailscale0，连接失败即停止。保留主机指纹和独立 SSH 密钥，禁止写入长期 Tailscale 管理令牌。
+3. 在 op-production 设置 Secret `TS_AUDIENCE`，将 `VPS_HOST` 改为目标 Tailscale IPv4，最后设置变量 `TS_CLIENT_ID`。两条工作流都要求临时节点认证成功且目的路由经过 tailscale0。配置缺失或连接失败即停止，不回退公网。保留主机指纹和独立 SSH 密钥，禁止写入长期 Tailscale 管理令牌。
 4. 执行 `gh workflow run ops-production.yml --ref main -f operation=verify` 读取发布签名，再执行 `gh workflow run ops-feeds.yml --ref main` 刷新价格文件。核对 SSH 来源、更新时刻，完成兼容版本的发布、回滚和切回，确认控制台救援可用。先在主机限制 TCP 22 仅允许私网，再移除云侧公网 22 放行，复测全部通道。保留 Tailscale 出站连接。
 
 ## 调度与验收
