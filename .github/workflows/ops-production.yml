@@ -5,7 +5,7 @@ on:
       operation:
         type: choice
         required: true
-        options: [deploy, rollback]
+        options: [deploy, rollback, verify]
 permissions:
   contents: read
 concurrency:
@@ -16,10 +16,13 @@ jobs:
     if: github.ref == 'refs/heads/main' && inputs.operation == 'deploy'
     uses: ./.github/workflows/ops-ci.yml
   release:
+    permissions:
+      contents: read
+      id-token: write
     needs: build
     if: >-
       always() && !cancelled() && github.ref == 'refs/heads/main' &&
-      (inputs.operation == 'rollback' || needs.build.result == 'success')
+      (inputs.operation == 'rollback' || inputs.operation == 'verify' || needs.build.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment:
@@ -29,10 +32,20 @@ jobs:
         if: inputs.operation == 'deploy'
         with:
           name: ops-${{ needs.build.outputs.release }}
+      - name: Connect the ephemeral Tailscale runner
+        if: vars.TS_CLIENT_ID != ''
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ vars.TS_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ob-ci
+          log-mode: quiet
+          use-cache: 'false'
       - name: Release through restricted SSH command
         env:
           GH_TOKEN: ${{ github.token }}
           HOST: ${{ secrets.VPS_HOST }}
+          PRIVATE: ${{ vars.TS_CLIENT_ID != '' }}
           KEY: ${{ secrets.VPS_SSH_KEY }}
           KNOWN: ${{ secrets.VPS_KNOWN_HOSTS }}
           OP: ${{ inputs.operation }}
@@ -40,12 +53,15 @@ jobs:
           DIGEST: ${{ needs.build.outputs.digest }}
         run: |
           set -eo pipefail
+          if [[ "$PRIVATE" == true ]]; then
+            ip -4 route get "$HOST" | grep -qw tailscale0
+          fi
           umask 077
           trap 'rm -f key known_hosts' EXIT
           printf '%s\n' "$KEY" >key
           printf '%s\n' "$KNOWN" >known_hosts
           unset KEY KNOWN
-          remote=(ssh -i key -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 -o ServerAliveInterval=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts -o HostKeyAlias=ob-ops ob-deploy@"$HOST")
+          remote=(ssh -i key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=3 -o ServerAliveInterval=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts -o HostKeyAlias=ob-ops ob-deploy@"$HOST")
           if [[ "$OP" == deploy ]]; then
             test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
             echo "$DIGEST  ops.tar.gz" | sha256sum -c -
@@ -56,6 +72,11 @@ jobs:
             rdiff delta base.sig ops.tar | gzip -1 >delta.gz
             du -h delta.gz
             "${remote[@]}" patch "$VERSION" "$(sha256sum ops.tar | cut -d' ' -f1)" <delta.gz
-          else
+          elif [[ "$OP" == verify ]]; then
+            "${remote[@]}" signature >base.sig
+            test -s base.sig
+          elif [[ "$OP" == rollback ]]; then
             "${remote[@]}" rollback
+          else
+            exit 1
           fi

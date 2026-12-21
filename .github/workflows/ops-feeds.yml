@@ -6,22 +6,37 @@ on:
 permissions: {}
 jobs:
   refresh:
+    permissions:
+      id-token: write
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment: op-production
     timeout-minutes: 5
     steps:
+      - name: Connect the ephemeral Tailscale runner
+        if: vars.TS_CLIENT_ID != ''
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ vars.TS_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ob-ci
+          log-mode: quiet
+          use-cache: 'false'
       - name: Refresh LiteLLM pricing
         env:
           HOST: ${{ secrets.VPS_HOST }}
+          PRIVATE: ${{ vars.TS_CLIENT_ID != '' }}
           KEY: ${{ secrets.FEED_KEY }}
           KNOWN: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
           set -eo pipefail
+          if [[ "$PRIVATE" == true ]]; then
+            ip -4 route get "$HOST" | grep -qw tailscale0
+          fi
           umask 077
           trap 'rm -f key known_hosts' EXIT
           printf '%s\n' "$KEY" >key
           printf '%s\n' "$KNOWN" >known_hosts
           unset KEY KNOWN
-          remote=(ssh -i key -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=2 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts -o HostKeyAlias=ob-ops ob-feed@"$HOST")
+          remote=(ssh -i key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=2 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known_hosts -o HostKeyAlias=ob-ops ob-feed@"$HOST")
           curl --max-time 45 --retry 2 -fsS https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json | gzip | "${remote[@]}" litellm
