@@ -112,17 +112,13 @@ export function ScenarioCharts({
 
     if (officialDisplay.uptime1d !== null) {
       const offVal = officialDisplay.uptime1d;
-      const offSlots: UptimeSlot[] = Array.from({ length: 24 }, (_, idx) => ({
-        label: `T-${24 - idx}h`,
-        value: offVal,
-      }));
       items.push({
         slug: OFFICIAL_DIRECT_SLUG,
         name: dict.common.officialDirect,
         isBaseline: true,
         uptime: offVal,
         sampleCount: 0,
-        slots: offSlots,
+        slots: [],
         href: `/providers/${OFFICIAL_DIRECT_SLUG}?model=${encodeURIComponent(selectedModel)}`,
       });
     }
@@ -560,15 +556,15 @@ export function ScenarioCharts({
                           <span className="inline-flex items-center gap-1.5 min-w-0">
                             <span
                               aria-hidden="true"
-                              className="h-1.5 w-1.5 rounded-full bg-[#00C875] shrink-0"
+                              className="h-1.5 w-1.5 rounded-full bg-indigo-500 shrink-0"
                             />
                             <span className="truncate font-semibold text-indigo-700 dark:text-indigo-300 group-hover:underline">
                               {r.name}
                             </span>
                           </span>
-                          <div className="min-w-0">
-                            <UptimeBar slots={r.slots} />
-                          </div>
+                          <span className="text-xs text-muted-foreground">
+                            {t.uptimeOfficialSummary}
+                          </span>
                           <span className="text-right font-mono text-xs font-semibold tabular-nums text-foreground whitespace-nowrap">
                             {r.uptime !== null ? `${r.uptime.toFixed(2)}%` : "—"}
                           </span>

@@ -1,7 +1,7 @@
 import { GUANGZHOU, isProbeRegion } from "@ob/contracts/probe-region";
 import type { Scenario } from "@ob/contracts/public";
 import { everyMinute } from "./loop";
-import { closePool, execSql, queryRows } from "@ob/core/db";
+import { closePool, execSql } from "@ob/core/db";
 import { utcDateStr } from "@ob/core/external-baseline/normalize";
 import { runRetentionPurge } from "@ob/core/external-baseline/retention";
 import {
@@ -9,7 +9,7 @@ import {
   runExternalSync,
 } from "@ob/core/external-baseline/sync";
 import { runScheduledDegradationSync } from "@ob/core/degradation";
-import { buildAndPublishSnapshot } from "@ob/core/snapshot";
+import { buildAndPublishSnapshot, isAutoPublishDue } from "@ob/core/snapshot";
 import { reapExpiredLeases, scheduleDueSlots } from "@ob/core/tasks";
 
 const enabledRegions = [...new Set((process.env.PROBE_REGIONS || GUANGZHOU)
@@ -97,17 +97,7 @@ async function tick(
   for (const region of enabledRegions) {
     const scheduled = await scheduleDueSlots({ now, scenarios, region });
     console.log(`[control] ${region} scheduled=${scheduled.createdTasks}`);
-    if (publishNow) {
-      const [ready] = await queryRows(
-        `SELECT 1 FROM probe_tasks t JOIN probe_runs r ON r.task_id=t.id
-         WHERE t.region=? AND r.state='finished'
-         AND NOT EXISTS (SELECT 1 FROM snapshot_head h JOIN snapshots s ON h.snapshot_id=s.id
-           WHERE h.region=t.region AND s.published_at >= DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-%d %H:00:00'))
-         AND r.finished_at > COALESCE((SELECT s.cutoff_at FROM snapshot_head h
-           JOIN snapshots s ON h.snapshot_id=s.id WHERE h.region=?), '1970-01-01')
-         LIMIT 1`, [region, region]
-      );
-      if (!ready) continue;
+    if (publishNow && await isAutoPublishDue(now, region)) {
       const pub = await buildAndPublishSnapshot(now, region);
       console.log(`[control] ${region} published snapshot=${pub.snapshotId} asOf=${pub.asOf}`);
     }

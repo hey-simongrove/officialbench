@@ -463,6 +463,7 @@ export const zhTw: Dictionary = {
     uptimeEmpty: "{model} 暫無近 24 小時可用率樣本",
     uptimeRowNoSample: "近 24 小時暫無有效探針樣本",
     uptimeRowTooltip: "近 24 小時可用率 {pct}% · 有效樣本 {count} 次",
+    uptimeOfficialSummary: "僅提供 24 小時彙總",
     uptimeOfficialTooltip: "官方直連近 24 小時端點可用率 {pct}%",
     costTitle: "單次會話成本估算",
     costSubtitle:

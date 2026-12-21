@@ -288,7 +288,9 @@ function computeRelayMetrics(
   plannedAvailWindow: number
 ): LegMetrics {
   const cutoffIso = cutoff.toISOString();
-  const start24h = new Date(cutoff.getTime() - 24 * 3_600_000);
+  // The last cell is the current Shanghai clock hour, through the snapshot cutoff.
+  const start24h = new Date(cutoff.getTime() - 23 * 3_600_000);
+  start24h.setUTCMinutes(0, 0, 0);
   const start7d = new Date(cutoff.getTime() - 7 * 86_400_000);
   const start30d = new Date(cutoff.getTime() - 30 * 86_400_000);
   const startWindow = new Date(
@@ -415,7 +417,7 @@ function computeRelayMetrics(
   const uptimeHourly24h: UptimeHourlyPoint[] = Array.from(
     { length: 24 },
     (_, i) => {
-      const slotDate = new Date(cutoff.getTime() - (23 - i) * 3_600_000);
+      const slotDate = new Date(start24h.getTime() + i * 3_600_000);
       const sh = toShanghaiParts(slotDate);
       const hh = String(sh.hour).padStart(2, "0");
       const hour = `${sh.dateStr} ${hh}:00`;
@@ -423,7 +425,7 @@ function computeRelayMetrics(
       const sent = list.filter((r) => r.state === "finished").length;
       const valid = list.filter(isAvailabilitySample);
       const wStart = `${sh.dateStr}T${hh}:00:00+08:00`;
-      const wEnd = `${sh.dateStr}T${hh}:59:59+08:00`;
+      const wEnd = i === 23 ? cutoffIso : `${sh.dateStr}T${hh}:59:59.999+08:00`;
       if (valid.length === 0) {
         return {
           hour,
@@ -1477,6 +1479,38 @@ export async function publishSnapshot(
       asOf: targetCutoffIso,
     };
   });
+}
+
+/** Gate automatic publication only. Manual previews and releases remain independent. */
+export async function isAutoPublishDue(now: Date, region: ProbeRegion): Promise<boolean> {
+  const hour = new Date(now);
+  hour.setUTCMinutes(0, 0, 0);
+  const [head] = await queryRows(
+    `SELECT s.cutoff_at FROM snapshot_head h JOIN snapshots s ON s.id=h.snapshot_id
+     WHERE h.region=?`, [region]
+  );
+  if (head && head.cutoff_at >= hour) return false;
+
+  // Old results must not trigger publication while this hour's heartbeat is running.
+  const [batch] = await queryRows(
+    `SELECT MIN(due_at) AS first_due,
+            COUNT(CASE WHEN state IN ('queued','leased','running') THEN 1 END) AS pending
+     FROM probe_tasks WHERE region=? AND source='scheduled' AND scenario='heartbeat'
+       AND due_at BETWEEN ? AND ?`,
+    [region, toMysqlUtc(hour), toMysqlUtc(now)]
+  );
+  if (batch.first_due) {
+    return Number(batch.pending) === 0 ||
+      now.getTime() - batch.first_due.getTime() >= 10 * 60_000;
+  }
+
+  // Preserve result-driven publication in regions without scheduled heartbeats.
+  const [result] = await queryRows(
+    `SELECT 1 FROM probe_tasks t JOIN probe_runs r ON r.task_id=t.id
+     WHERE t.region=? AND r.state='finished' AND r.finished_at > ? LIMIT 1`,
+    [region, head?.cutoff_at ?? "1970-01-01"]
+  );
+  return Boolean(result);
 }
 
 export async function buildAndPublishSnapshot(

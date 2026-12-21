@@ -472,6 +472,7 @@ export const es: Dictionary = {
     uptimeEmpty: "Sin muestras de disponibilidad 24h para {model}",
     uptimeRowNoSample: "Sin muestras válidas en las últimas 24h",
     uptimeRowTooltip: "Disponibilidad 24h {pct}% · {count} muestras válidas",
+    uptimeOfficialSummary: "Solo resumen de 24 h",
     uptimeOfficialTooltip: "Disponibilidad oficial 24h {pct}%",
     costTitle: "Costo estimado por sesión",
     costSubtitle:

@@ -473,6 +473,7 @@ export const en: Dictionary = {
     uptimeEmpty: "No 24h uptime samples for {model} yet",
     uptimeRowNoSample: "No valid probe samples in the last 24h",
     uptimeRowTooltip: "24h uptime {pct}% · {count} valid samples",
+    uptimeOfficialSummary: "24h summary only",
     uptimeOfficialTooltip: "Official Direct 24h endpoint uptime {pct}%",
     costTitle: "Estimated Session Cost",
     costSubtitle:

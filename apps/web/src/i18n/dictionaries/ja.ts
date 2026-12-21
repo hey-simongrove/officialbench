@@ -464,6 +464,7 @@ export const ja: Dictionary = {
     uptimeEmpty: "{model} の24時間稼働率サンプルはまだありません",
     uptimeRowNoSample: "直近24時間に有効サンプルなし",
     uptimeRowTooltip: "24時間稼働率 {pct}% · 有効サンプル {count}件",
+    uptimeOfficialSummary: "24時間の集計のみ",
     uptimeOfficialTooltip: "公式直結 24時間エンドポイント稼働率 {pct}%",
     costTitle: "1セッション想定コスト",
     costSubtitle:

@@ -519,7 +519,7 @@ export async function leaseNextTask(
              WHERE a.region = t.region AND a.station_id = t.station_id
                AND a.state IN ('leased', 'running')
            ) < ?
-         ORDER BY t.due_at ASC, t.id ASC
+         ORDER BY (t.scenario = 'heartbeat' AND t.source = 'scheduled') DESC, t.due_at ASC, t.id ASC
          LIMIT 1
          FOR UPDATE SKIP LOCKED`,
         [region, toMysqlUtc(now), maxPerStation]

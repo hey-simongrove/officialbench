@@ -29,6 +29,7 @@ import { runExternalSync } from "@ob/core/external-baseline/sync";
 import { rotateEncryptedCredentials } from "@ob/core/secrets";
 import {
   buildAndPublishSnapshot,
+  isAutoPublishDue,
   createSnapshotPreview,
   publishSnapshot,
   readPublishedSnapshot,
@@ -370,7 +371,12 @@ async function main() {
     const now = new Date();
     const sched = await scheduleDueSlots({ now });
     assert.ok(sched.createdTasks > 0);
-    const nySchedule = await scheduleDueSlots({ now, region: "us-new-york" });
+    const nyStart = new Date(now);
+    nyStart.setUTCMinutes(0, 0, 0);
+    const nySchedule = await scheduleDueSlots({ now: nyStart, region: "us-new-york" });
+    assert.equal(await isAutoPublishDue(new Date(+nyStart + 599_999), "us-new-york"), false);
+    assert.equal(await isAutoPublishDue(new Date(+nyStart + 600_000), "us-new-york"), true);
+    assert.equal(await isAutoPublishDue(now, "cn-guangzhou"), false);
     assert.equal(nySchedule.createdTasks, sched.createdTasks);
     assert.equal((await scheduleDueSlots({ now, region: "us-new-york" })).createdTasks, 0);
     const nyLease = await leaseNextTask("ny-e2e-worker", now, "us-new-york");
@@ -411,6 +417,10 @@ async function main() {
       assert.equal("official" in leased.targets, false);
       await executeLeasedTask(controlClient, leased);
       executed += 1;
+      if (executed <= 2) {
+        assert.equal(leased.scenario, "heartbeat");
+        assert.equal(await isAutoPublishDue(now, "cn-guangzhou"), executed === 2);
+      }
     }
     assert.ok(executed > 0);
     assert.ok(relayCalls > 0);
@@ -443,7 +453,7 @@ async function main() {
 
     // 7. Reject forged official leg in reportTaskResult
     const anyTask = await queryRows<RowDataPacket>(
-      `SELECT id, lease_epoch FROM probe_tasks LIMIT 1`
+      `SELECT id, lease_epoch FROM probe_tasks WHERE region='cn-guangzhou' AND lease_epoch > 0 LIMIT 1`
     );
     await assert.rejects(
       () =>
@@ -483,6 +493,15 @@ async function main() {
     assert.ok(readBack);
     assert.equal(readBack.snapshotId, gzHead.snapshotId);
     assert.equal(readBack.region, "cn-guangzhou");
+    assert.equal(await isAutoPublishDue(now, "cn-guangzhou"), false);
+    for (const { relay } of readBack.observations) {
+      const hours = relay.uptimeHourly24h!;
+      assert.equal(hours.length, 24);
+      assert.equal(Date.parse(hours[0].rate.windowStart), Date.parse(relay.uptime24h!.windowStart));
+      assert.equal(hours[23].rate.windowEnd, now.toISOString());
+      assert.equal(hours[22].rate.value, null);
+      assert.equal(relay.uptime24h!.sampleCount, hours.reduce((n, h) => n + h.rate.sampleCount, 0));
+    }
     assert.ok(readBack.stats.probes24h > 0);
     assert.equal(readBack.schemaVersion, 2);
     assert.equal(readBack.methodVersion, CURRENT_METHOD_VERSION);

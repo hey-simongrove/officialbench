@@ -291,7 +291,6 @@ export function getOfficialModelDisplay(
   const uptime7dVal = official?.vendorData?.metrics.uptime7dPct?.value ?? null;
   const uptime30dVal = official?.vendorData?.metrics.uptime30dPct?.value ?? null;
   const uptime1dVal = m.uptime1dPct?.value ?? null;
-  const uptime1d = uptime1dVal ?? uptime7dVal;
   const uptime30d = uptime30dVal ?? uptime1dVal;
   const uptimePrimary =
     windowDays <= 7
@@ -307,7 +306,7 @@ export function getOfficialModelDisplay(
     ttftP50Ms,
     ttftP95Ms,
     tpsP50,
-    uptime1d,
+    uptime1d: uptime1dVal,
     uptime30d,
     uptimePrimary,
   };

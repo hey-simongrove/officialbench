@@ -461,6 +461,7 @@ export const zhCn = {
     uptimeEmpty: "{model} 暂无近 24 小时可用率样本",
     uptimeRowNoSample: "近 24 小时暂无有效探针样本",
     uptimeRowTooltip: "近 24 小时可用率 {pct}% · 有效样本 {count} 次",
+    uptimeOfficialSummary: "仅提供 24 小时汇总",
     uptimeOfficialTooltip: "官方直连近 24 小时端点可用率 {pct}%",
     costTitle: "单次会话成本估算",
     costSubtitle:
