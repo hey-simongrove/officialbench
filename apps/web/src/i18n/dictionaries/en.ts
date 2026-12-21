@@ -34,6 +34,7 @@ export const en: Dictionary = {
     loading: "Loading...",
     backHome: "Back to Home",
     backModels: "Back to Models",
+    insufficientStreamTiming: "Insufficient stream timing",
     noValidSample: "No valid sample",
     noSample: "No sample",
     perRequestUnit: "/req",

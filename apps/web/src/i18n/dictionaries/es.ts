@@ -34,6 +34,7 @@ export const es: Dictionary = {
     loading: "Cargando...",
     backHome: "Volver al inicio",
     backModels: "Volver a modelos",
+    insufficientStreamTiming: "Medición de flujo insuficiente",
     noValidSample: "Sin muestra válida",
     noSample: "Sin muestra",
     perRequestUnit: "/solicitud",

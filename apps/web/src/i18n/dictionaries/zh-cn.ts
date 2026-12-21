@@ -32,6 +32,7 @@ export const zhCn = {
     loading: "Loading...",
     backHome: "返回首页",
     backModels: "返回模型目录",
+    insufficientStreamTiming: "流式计时不足",
     noValidSample: "无有效样本",
     noSample: "无采样",
     perRequestUnit: "/次",

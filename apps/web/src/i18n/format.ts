@@ -50,6 +50,9 @@ export function formatMissingProbeL(
   field: "ttft" | "fidelity" | "tps",
   dict: Dictionary
 ): string {
+  if (field === "tps" && getLatestStreamPoint(obs)?.timingInsufficient) {
+    return dict.common.insufficientStreamTiming;
+  }
   const metric = field === "ttft" ? obs.relay.ttftP50Ms
     : field === "tps" ? getLatestStreamPoint(obs)?.tps : obs.fidelityScore;
   if (metric?.status !== "unmeasured") return formatMetricStatusL(metric, dict);

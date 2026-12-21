@@ -60,7 +60,7 @@ function approxTokens(text: string): number {
 }
 
 function computeItlJitter(chunks: Array<{ atMs: number; tokens: number }>): number | null {
-  if (chunks.length < 2) return null;
+  if (chunks.length < 3) return null;
   const perTokenIntervals: number[] = [];
   for (let i = 1; i < chunks.length; i++) {
     const dt = Math.max(0, chunks[i].atMs - chunks[i - 1].atMs);
@@ -638,9 +638,6 @@ export async function invokeUpstream(
       const decoder = new TextDecoder();
       let buffer = "";
       let text = "";
-      let firstVisibleAt: number | null = null;
-      let lastVisibleAt: number | null = null;
-      let visibleAfterFirst = 0;
       let eventCount = 0;
       let sawDone = false;
       let usage: Usage | null = null;
@@ -650,6 +647,9 @@ export async function invokeUpstream(
 
       while (true) {
         const { done, value } = await reader.read();
+        // A single read may contain many SSE events. Parsing time is not arrival time.
+        const receivedAt = performance.now() - t0;
+        let batchTokens = 0;
         buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
         const lines = buffer.split(/\r?\n/);
         buffer = lines.pop() ?? "";
@@ -774,28 +774,19 @@ export async function invokeUpstream(
             }
           }
 
-          if (delta.length > 0) {
-            const nowMs = performance.now() - t0;
-            const toks = approxTokens(delta);
-            if (firstVisibleAt === null) {
-              firstVisibleAt = nowMs;
-            } else {
-              visibleAfterFirst += toks;
-            }
-            lastVisibleAt = nowMs;
-            chunks.push({ atMs: nowMs, tokens: toks });
-            text += delta;
-          }
+          text += delta;
+          batchTokens += approxTokens(delta);
         }
+        if (batchTokens > 0) chunks.push({ atMs: receivedAt, tokens: batchTokens });
         if (done) break;
       }
 
-      const ttftMs =
-        firstVisibleAt !== null ? Math.round(firstVisibleAt * 10) / 10 : null;
-      const streamMs =
-        firstVisibleAt !== null && lastVisibleAt !== null && lastVisibleAt > firstVisibleAt
-          ? Math.round((lastVisibleAt - firstVisibleAt) * 10) / 10
-          : null;
+      const first = chunks[0];
+      const ttftMs = first ? Math.round(first.atMs * 10) / 10 : null;
+      const streamMs = chunks.length > 1
+        ? Math.round((chunks[chunks.length - 1].atMs - first.atMs) * 10) / 10
+        : null;
+      const visibleAfterFirst = chunks.slice(1).reduce((sum, c) => sum + c.tokens, 0);
 
       // HTTP 200 stream truncation must NOT pass
       const outcome: Outcome =
@@ -815,6 +806,7 @@ export async function invokeUpstream(
         timings: {
           ttftMs,
           streamMs,
+          visibleBatches: chunks.length,
           visibleTokensAfterFirst: visibleAfterFirst > 0 ? visibleAfterFirst : null,
           itlJitterMs: computeItlJitter(chunks),
         },

@@ -25,6 +25,7 @@ import {
   computeStationOverallScore,
   scoreFidelityPct,
   scoreUptimePct,
+  streamThroughput,
 } from "@ob/core/snapshot";
 import { buildScenarioCase } from "@ob/worker/runner/cases";
 import { executeLeasedTask, type ControlPlaneClient } from "@ob/worker/runner/execute";
@@ -1301,7 +1302,51 @@ function testCacheCapability() {
   console.log("[PASS] cache evidence pairing, counter baselines, missing usage and independent billing");
 }
 
+async function testStreamTiming() {
+  const sample = { ttftMs: 2500, visibleTokensAfterFirst: 83, streamMs: 0.4, itlJitterMs: 0 };
+  assert.equal(streamThroughput(sample), null);
+  assert.equal(streamThroughput({ ...sample, streamMs: 24.5, visibleTokensAfterFirst: 77 }), null);
+  assert.equal(streamThroughput({ ...sample, streamMs: 4107.9, visibleTokensAfterFirst: 76 }), 18.5);
+  assert.equal(streamThroughput({ ...sample, streamMs: 1000, visibleBatches: 2 }), null);
+  assert.equal(streamThroughput({ ...sample, streamMs: 1000, visibleBatches: 3 }), 83);
+
+  const originalFetch = globalThis.fetch;
+  const frame = (content: string) =>
+    `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`;
+  const target = makeTarget("openaiChat");
+  async function read(batches: string[]) {
+    globalThis.fetch = async () => new Response(new ReadableStream({
+      start(controller) {
+        for (const batch of batches) controller.enqueue(new TextEncoder().encode(batch));
+        controller.close();
+      },
+    }), { headers: { "Content-Type": "text/event-stream" } });
+    return invokeUpstream(target, target.apiKey!, {
+      protocol: "openaiChat", stream: true, maxTokens: 128,
+      messages: [{ role: "user", content: "test" }],
+    });
+  }
+  try {
+    const batches = [frame("a") + frame("b"), frame("c"), frame("d") + "data: [DONE]\n\n"];
+    const burst = await read([batches.join("")]);
+    assert.equal(burst.outcome, "ok");
+    assert.equal(burst.text, "abcd");
+    assert.equal(burst.timings.visibleBatches, 1);
+    assert.equal(burst.timings.streamMs, null);
+    assert.equal(burst.timings.visibleTokensAfterFirst, null);
+    assert.equal(burst.timings.itlJitterMs, null);
+    const split = await read(batches);
+    assert.equal(split.timings.visibleBatches, 3);
+    assert.equal(split.timings.visibleTokensAfterFirst, 2);
+    assert.equal(split.eventCount, burst.eventCount);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  console.log("[PASS] stream read batches and throughput eligibility");
+}
+
 async function main() {
+  await testStreamTiming();
   testCacheCapability();
   await testT149uCacheScheme();
   await testT146uCacheAndInstructionsRegression();

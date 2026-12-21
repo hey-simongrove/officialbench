@@ -787,6 +787,9 @@ function sanitizeTimings(raw: ReportResultRequest["timings"]) {
   return {
     ttftMs: numOrNull(raw?.ttftMs),
     streamMs: numOrNull(raw?.streamMs),
+    ...(raw?.visibleBatches !== undefined
+      ? { visibleBatches: numOrNull(raw.visibleBatches) ?? 0 }
+      : {}),
     visibleTokensAfterFirst: numOrNull(raw?.visibleTokensAfterFirst),
     itlJitterMs: numOrNull(raw?.itlJitterMs),
   };

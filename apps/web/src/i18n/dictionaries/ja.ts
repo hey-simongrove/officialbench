@@ -34,6 +34,7 @@ export const ja: Dictionary = {
     loading: "読み込み中...",
     backHome: "ホームに戻る",
     backModels: "モデル一覧に戻る",
+    insufficientStreamTiming: "ストリーム計測不足",
     noValidSample: "有効サンプルなし",
     noSample: "サンプルなし",
     perRequestUnit: "/回",

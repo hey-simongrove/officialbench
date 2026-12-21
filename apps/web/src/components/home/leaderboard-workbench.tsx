@@ -825,11 +825,12 @@ export function LeaderboardWorkbench({
                                 ? Math.round(row.ttftP50)
                                 : formatMissingProbeL(row.obs, "ttft", dict)}
                             </span>
-                            {row.tps !== null && (
-                              <span className="ml-1 text-[11px] text-muted-foreground">
-                                / {row.tps.toFixed(1)}t/s
-                              </span>
-                            )}
+                            <span
+                              className="ml-1 text-[11px] text-muted-foreground"
+                              title={row.tps === null ? formatMissingProbeL(row.obs, "tps", dict) : undefined}
+                            >
+                              / {row.tps === null ? "—" : `${row.tps.toFixed(1)}t/s`}
+                            </span>
                           </td>
                           <td className="py-3 px-3 text-right font-mono tabular-nums whitespace-nowrap">
                             {row.blendedPrice !== null ? (
@@ -1077,7 +1078,7 @@ export function LeaderboardWorkbench({
                                     : formatMissingProbeL(row.obs, "ttft", dict)}
                                   {row.tps !== null
                                     ? ` / ${row.tps.toFixed(1)}`
-                                    : ""}
+                                    : <span title={formatMissingProbeL(row.obs, "tps", dict)}> / —</span>}
                                 </span>
                                 {traceSeries.length >= 2 && (
                                   <Sparkline

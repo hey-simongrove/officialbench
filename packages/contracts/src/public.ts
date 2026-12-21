@@ -267,6 +267,7 @@ export interface UptimeHourlyPoint {
 }
 
 export interface StreamDailyPoint {
+  timingInsufficient?: boolean;
   date: string;
   tps: Metric;
   itlJitterMs: Metric;

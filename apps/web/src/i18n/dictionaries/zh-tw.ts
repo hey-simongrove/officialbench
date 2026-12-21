@@ -34,6 +34,7 @@ export const zhTw: Dictionary = {
     loading: "Loading...",
     backHome: "返回首頁",
     backModels: "返回模型目錄",
+    insufficientStreamTiming: "串流計時不足",
     noValidSample: "無有效樣本",
     noSample: "無採樣",
     perRequestUnit: "/次",

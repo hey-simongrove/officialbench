@@ -70,6 +70,8 @@ export interface RenewTaskRequest {
 export interface Timings {
   ttftMs: number | null;
   streamMs: number | null;
+  /** Visible body reads, not SSE event count. Absent on legacy runs. */
+  visibleBatches?: number;
   visibleTokensAfterFirst: number | null;
   itlJitterMs: number | null;
 }

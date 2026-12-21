@@ -121,6 +121,16 @@ interface RunRecord {
   } | null;
 }
 
+// A short burst measures buffering and parsing more than sustained output.
+// Older runs have durations but no body-read count.
+export function streamThroughput(timings: Timings): number | null {
+  const { streamMs, visibleTokensAfterFirst: tokens, visibleBatches } = timings;
+  if (streamMs == null || !Number.isFinite(streamMs) || streamMs < 100 ||
+      tokens == null || !Number.isFinite(tokens) || tokens <= 0 ||
+      (visibleBatches !== undefined && visibleBatches < 3)) return null;
+  return Math.round(tokens * 10_000 / streamMs) / 10;
+}
+
 function isAvailabilitySample(r: RunRecord): boolean {
   if (
     r.state !== "finished" ||
@@ -487,20 +497,15 @@ function computeRelayMetrics(
       const sent = list.filter((r) => r.state === "finished").length;
       const tpsVals: number[] = [];
       const jitterVals: number[] = [];
+      let timingInsufficient = false;
       for (const r of list) {
         if (r.state !== "finished" || r.outcome !== "ok" || !r.timings) continue;
-        if (
-          typeof r.timings.visibleTokensAfterFirst === "number" &&
-          typeof r.timings.streamMs === "number" &&
-          r.timings.streamMs > 0
-        ) {
-          tpsVals.push(
-            Math.round(
-              (r.timings.visibleTokensAfterFirst / (r.timings.streamMs / 1000)) *
-                10
-            ) / 10
-          );
+        const tps = streamThroughput(r.timings);
+        if (tps === null) {
+          timingInsufficient = true;
+          continue;
         }
+        tpsVals.push(tps);
         if (typeof r.timings.itlJitterMs === "number") {
           jitterVals.push(r.timings.itlJitterMs);
         }
@@ -513,6 +518,7 @@ function computeRelayMetrics(
           : null;
       return {
         date,
+        ...(timingInsufficient && !tpsVals.length ? { timingInsufficient: true } : {}),
         tps: makeMetric(
           avg(tpsVals),
           tpsVals.length > 0 ? "measured" : "unmeasured",
